@@ -72,8 +72,8 @@ h2{color:var(--ink);font-family:var(--disp);font-weight:500;font-size:var(--fs-h
 .js .fx{animation:fxin .5s var(--ease) both}
 .js .static .fx{animation:none !important}
 /* пруф-полоса героя — строка фактов с числами канона */
-.trustline{display:grid;grid-template-columns:1fr;gap:8px;border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2);padding:16px 0;margin-top:clamp(28px,4vh,44px);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:var(--ls-caps);color:var(--meta)}
-@media(min-width:760px){.trustline{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px}}
+.trustline{display:grid;grid-template-columns:1fr;gap:var(--sp-item);border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2);padding:16px 0;margin-top:clamp(28px,4vh,44px);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:var(--ls-caps);color:var(--meta)}
+@media(min-width:760px){.trustline{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-item) 28px}}
 .trustline span{text-wrap:pretty}
 .trustline b{color:var(--accent);font-weight:500}
 /* ── секции: каждая — своя геометрия, не монотонный столб ── */
@@ -218,7 +218,7 @@ main section:first-child{border-top:0}
 .wrow span{font-size:15px;line-height:1.6}
 /* ═══ двери — асимметрия: главная крупная (navy), две компактные справа ═══ */
 .doors{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(16px,2.4vw,28px);margin-top:32px}
-.door{display:flex;flex-direction:column;gap:8px;border:1px solid var(--hair);border-radius:14px;padding:24px 24px 20px;text-decoration:none;transition:border-color .18s var(--ease),transform .18s var(--ease)}
+.door{display:flex;flex-direction:column;gap:var(--sp-item);border:1px solid var(--hair);border-radius:14px;padding:24px 24px 20px;text-decoration:none;transition:border-color .18s var(--ease),transform .18s var(--ease)}
 .door:hover{border-color:var(--navy);transform:translateY(-2px)}
 .door:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .door .dk{font:500 14px/1.4 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--accent)}
@@ -342,7 +342,7 @@ footer a:hover{text-decoration:underline}
 .who-facts li{display:flex;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
 .who-facts .n{flex:none;font:500 14px/1 var(--mono);color:var(--navy);font-variant-numeric:tabular-nums}
 .who-facts .tx{font-size:15px;line-height:1.55;color:var(--body);max-width:62ch}
-.who-no{list-style:none;margin:0 0 clamp(20px,2.4vw,26px);padding:0;display:grid;gap:8px}
+.who-no{list-style:none;margin:0 0 clamp(20px,2.4vw,26px);padding:0;display:grid;gap:var(--sp-item)}
 .who-no li{font-size:15px;line-height:1.55;color:var(--meta);padding-left:16px;position:relative;max-width:58ch}
 .who-no li::before{content:'—';position:absolute;left:0;color:var(--meta)}
 .who-clients{margin:0 0 12px;font:400 15.5px/1.55 var(--sans);color:var(--body)}
@@ -365,8 +365,8 @@ footer a:hover{text-decoration:underline}
 .cs-n{font:400 14px/1 var(--mono);color:var(--meta)}
 .cs-h{font:500 19px/1.22 var(--disp);color:var(--ink);margin:2px 0 0;letter-spacing:var(--ls-head)}
 .cs-task{font-size:15px;line-height:1.5;color:var(--body);margin:0}
-.cs-ba{display:grid;gap:8px;margin:4px 0 0}
-.cs-ba div{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start}
+.cs-ba{display:grid;gap:var(--sp-item);margin:4px 0 0}
+.cs-ba div{display:grid;grid-template-columns:44px 1fr;gap:var(--sp-item);align-items:start}
 .cs-ba dt{font:500 14px/1.4 var(--mono);color:var(--meta);text-transform:lowercase}
 .cs-ba dd{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
 .cs-ba div:last-child dt{color:var(--navy)}
@@ -1307,7 +1307,7 @@ footer p { margin: 2px 0; }
 <section id="who">
 <div class="wrap">
 <div class="shead">
-<h2>Кто это делает</h2>
+<h2>Внедряю сам — без подряда</h2>
 </div>
 
 <div class="who">
