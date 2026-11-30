@@ -10,7 +10,7 @@ window.__ymId = 113187640;
 (function(){
   var KEY = 'ds-cookie';                 /* 'all' | 'essential' */
   var choice = null;
-  try { choice = localStorage.getItem(KEY); } catch(e){}
+  try { choice = localStorage.getItem(KEY); } catch(e){ console.warn('ds-cookie: localStorage недоступен, выбор не восстановлен', e); }
 
   window.ym = window.ym || function(){ (window.ym.a = window.ym.a || []).push(arguments); };
 
@@ -97,7 +97,7 @@ window.__ymId = 113187640;
 
     function close(val){
       choice = val;
-      try { localStorage.setItem(KEY, val); } catch(e){}
+      try { localStorage.setItem(KEY, val); } catch(e){ console.warn('ds-cookie: выбор не сохранён', e); }
       if (val === 'all') startCounter();
       b.classList.remove('in');
       setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 260);
