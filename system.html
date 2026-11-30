@@ -319,7 +319,7 @@ h1,h2,h3,.conflict,.q,.stance,.demo-result,.terms b,.lede b{color:var(--ink)}
 
 
 /* ── полоса содержимого: в свёрнутой стопке видно, что внутри слоя ── */
-.dsstack .lh__strip{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom:calc(var(--u)*9.6);
+.dsstack .lh__strip{position:absolute;left:calc(var(--u)*2.4);right:calc(var(--u)*2.4);bottom:calc(var(--u)*10.6);
   height:calc(var(--u)*4.6);display:flex;align-items:center;gap:calc(var(--u)*.9);overflow:hidden}
 .dsstack .lh__strip i{display:block;border-radius:calc(var(--u)*.5);flex:0 0 auto}
 .dsstack .lh__strip i.b{height:calc(var(--u)*1.5);width:calc(var(--u)*7);background:rgba(120,170,255,.55)}
@@ -976,7 +976,7 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 .dsstack .linea__area{ fill: rgba(79, 70, 229, 0.08); stroke: none; }
 .dsstack .linea__tratto{ fill: none; stroke: var(--accento); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .dsstack .linea__punto{ fill: var(--carta); stroke: var(--accento); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.dsstack .ancora{ position: absolute; left: 96%; top: 22%; width: 1px; height: 1px; pointer-events: none; }
+.dsstack .ancora{ position: absolute; left: 100%; top: 13%; width: 1px; height: 1px; pointer-events: none; }
 .dsstack .etichette{ position: absolute; inset: 0; pointer-events: none; }
 .dsstack .etichetta{ position: absolute; left: 0; top: 0; }
 .dsstack .etichetta__corpo{
@@ -1407,6 +1407,7 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 <div class="lh__strip"><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="lh"><span class="lh__n">01</span><span class="lh__t">агент</span><span class="lh__c">чат в Telegram</span></div>
 <div class="lh__body">
 <div class="tg">
+
 <header class="tg-h"><span class="tg-ava">DS</span><span class="tg-who"><b>агент · твой бизнес</b><i>в сети</i></span><span class="tg-menu">⋯</span></header>
 <div class="tg-body">
 <div class="tg-m out"><p>Сколько стоит внедрение агента и когда начнём?</p><span class="tg-time">11:42</span></div>
@@ -1425,8 +1426,9 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
             <div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">05</i>модели</b></span></div>
             <div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">04</i>интеграции</b></span></div>
             <div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">03</i>память</b></span></div>
-            <div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">02</i>сценарии</b></span></div>
             <div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">01</i>агент</b></span></div>
+<div class="etichetta" data-etichetta><span class="etichetta__corpo"><i class="etichetta__filo"></i><b><i class="etichetta__n">02</i>сценарии</b></span></div>
+            
           </div>
         </div>
         <p class="piede" data-piede>листай — интерфейс расходится на уровни; клик по уровню покажет всё</p>
@@ -1613,9 +1615,14 @@ function draw() {
   /* the labels: where each layer's right edge lands on screen, and one column just past the widest of them */
   if (via <= 0) { etichette.forEach((el) => { el.firstElementChild.style.opacity = 0; }); return; }
   const sr = scena.getBoundingClientRect();
-  /* сноска привязана к ЯКОРЮ внутри своего слоя (data-ancora): пилюля живёт
-     на уровне своей карточки и двигается вместе с ней при разъезде слоёв. */
-  const punti = ancore.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top }; });
+  /* сноска привязана к ПОДПИСИ своей карточки (.lh__t — номер и название внутри слоя
+     на её нижней кромке): пилюля встаёт на одну горизонталь с номером карточки
+     и двигается вместе с ней при разъезде слоёв — это и есть параллель. */
+  const punti = strati.map((st) => {
+    const lab = st.querySelector('.lh__t') || st.querySelector('[data-ancora]') || st;
+    const r = lab.getBoundingClientRect();
+    return { x: st.querySelector('[data-ancora]') ? (st.querySelector('[data-ancora]').getBoundingClientRect().left - sr.left) : (r.right - sr.left), y: r.top + r.height / 2 - sr.top };
+  });
   const gapPill = Math.max(12, Math.min(26, larga * 0.028)); /* длина выноски: на телефоне короче, чтобы пилюля не упиралась в край */
   etichette.forEach((el, i) => {
     const v = S.et[i];
@@ -1815,3 +1822,5 @@ if (REDUCED) {
 <script src="ds-mnav.js?v=20261125a" defer></script>
 </body>
 </html>
+
+.dsstack .lh__title{position:absolute;left:calc(var(--u)*2.4);top:calc(var(--u)*2.4);font:600 calc(var(--u)*1.5)/1 "IBM Plex Mono",monospace;color:#8fa8ff;letter-spacing:var(--ls-caps);text-transform:uppercase;white-space:nowrap}
