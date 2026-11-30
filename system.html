@@ -976,7 +976,7 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 .dsstack .linea__area{ fill: rgba(79, 70, 229, 0.08); stroke: none; }
 .dsstack .linea__tratto{ fill: none; stroke: var(--accento); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .dsstack .linea__punto{ fill: var(--carta); stroke: var(--accento); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.dsstack .ancora{ position: absolute; left: 100%; top: 13%; width: 1px; height: 1px; pointer-events: none; }
+.dsstack .ancora{ position: absolute; left: 100%; top: 78%; width: 1px; height: 1px; pointer-events: none; }
 .dsstack .etichette{ position: absolute; inset: 0; pointer-events: none; }
 .dsstack .etichetta{ position: absolute; left: 0; top: 0; }
 .dsstack .etichetta__corpo{
@@ -1618,11 +1618,7 @@ function draw() {
   /* сноска привязана к ПОДПИСИ своей карточки (.lh__t — номер и название внутри слоя
      на её нижней кромке): пилюля встаёт на одну горизонталь с номером карточки
      и двигается вместе с ней при разъезде слоёв — это и есть параллель. */
-  const punti = strati.map((st) => {
-    const lab = st.querySelector('.lh__t') || st.querySelector('[data-ancora]') || st;
-    const r = lab.getBoundingClientRect();
-    return { x: st.querySelector('[data-ancora]') ? (st.querySelector('[data-ancora]').getBoundingClientRect().left - sr.left) : (r.right - sr.left), y: r.top + r.height / 2 - sr.top };
-  });
+  const punti = ancore.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top }; });
   const gapPill = Math.max(12, Math.min(26, larga * 0.028)); /* длина выноски: на телефоне короче, чтобы пилюля не упиралась в край */
   etichette.forEach((el, i) => {
     const v = S.et[i];
