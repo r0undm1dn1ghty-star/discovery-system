@@ -1312,7 +1312,7 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 .dsstack .tg-fileline i{display:block !important;margin-left:0 !important;margin-top:calc(var(--u)*.3)}
 .dsstack .etichetta__filo{height:2px !important;background:rgba(160,183,255,.85) !important}
 .dsstack .strato{--u:calc(var(--w) / 100)}
-.dsstack .palco{position:sticky !important;top:0 !important;height:100vh !important;padding:0 !important;overflow:hidden}
+.dsstack .palco{position:sticky !important;top:0 !important;height:100vh !important;padding:0 !important;overflow:hidden;align-items:start}
 .dsstack .scena{display:flex !important;align-items:center !important;justify-content:center !important;height:100% !important}
 @media (max-height:820px){.dsstack{--w:min(92vw,820px) !important}}
 @media (max-height:720px){.dsstack{--w:min(92vw,740px) !important}}
@@ -1371,9 +1371,9 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
   <div class="hleft">
     <p class="hk">Discovery System</p>
     <h1>Система агентов, которой <em>ты владеешь</em></h1>
-    <p class="hlede">Система собрана на твоих ключах и живёт у тебя. Поэтому тебе не придётся платить второй раз и просить доступ к своему же агенту: код, данные и ключи остаются у тебя — забрал и работает без меня.</p>
-    <p class="hlede2">Сейчас даю: гайд — <b>5 000 ₽</b>, сборка — <b>10 000 ₽</b>, внедрение — <b>от 40 000 ₽</b>, сопровождение — <b>от 20 000 ₽/мес</b>. Сценарии и память настраиваю сам; модель — единственное, что не твоё, — арендуется у провайдера или ставится локально.</p>
-    <div class="hcta"><a class="btn btn-p" href="service.html">Услуги и цены <span aria-hidden="true">→</span></a><a class="quiet-link" href="#tools">на чём это держится</a></div>
+    
+    
+    <div class="hcta"><a class="btn btn-p" href="service.html">Услуги и цены <span aria-hidden="true">→</span></a></div>
   </div>
   
 </div>
@@ -1381,10 +1381,7 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 
 <section class="corsa dsstack" data-corsa id="layers">
       <div class="palco">
-        <header class="testa" data-testa>
-          <p class="testa__nota">Discovery System · экран и пять слоёв под ним</p>
-          <h1 class="testa__titolo" data-titolo>Один экран, <span>пять слоёв под ним</span></h1>
-        </header>
+        
 
         <div class="scena" data-scena>
           <div class="pila" data-pila>
@@ -1792,7 +1789,7 @@ if (REDUCED) {
   };
   mostra(0);
   ScrollTrigger.create({
-    trigger: corsa, start: 'top top', end: 'bottom bottom',
+    trigger: corsa, start: 'top bottom', end: 'bottom bottom',
     onUpdate: (st) => mostra(Math.min(4, Math.floor(st.progress * 5))),
   });
 } else {
@@ -1832,7 +1829,7 @@ if (REDUCED) {
   gsap.to(tl, {
     progress: 1,
     ease: 'none',
-    scrollTrigger: { trigger: corsa, start: 'top top', end: 'bottom bottom', scrub: SCRUB },
+    scrollTrigger: { trigger: corsa, start: 'top bottom', end: 'bottom bottom', scrub: SCRUB },
   });
 
   S.ride = 0;
