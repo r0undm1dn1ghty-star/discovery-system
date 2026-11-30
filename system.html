@@ -632,12 +632,14 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
 </style>
 <style>
 /* первый экран: обещание слева, пульт справа */
-.hero2{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(28px,4vw,64px);align-items:center;
+.hero2{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;
   padding:clamp(44px,6.4vw,84px) 0 clamp(32px,4.6vw,56px)}
 .hero2 .hk{margin:0;font:500 11px/1 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ds-peri)}
 .hero2 h1{margin:16px 0 0;font-size:clamp(30px,4.2vw,54px);line-height:1.04;letter-spacing:var(--ls-head);color:#f4f7fe;font-weight:500;max-width:18ch}
 .hero2 h1 em{font-style:normal;color:var(--ds-peri)}
 .hero2 .hlede{margin:16px 0 0;max-width:44ch;font-size:15px;line-height:1.6;color:#c8d0e2}
+.hlede2{margin:20px 0 0;max-width:60ch;font-size:16px;line-height:1.65;color:#c8d0e2}
+.hlede2 b{color:#fff;font-weight:600;white-space:nowrap}
 
 .hero2 .hprice li{display:inline-flex;align-items:baseline;gap:8px;font:400 13.5px/1.4 var(--mono);color:#9aa6c8}
 .hero2 .hprice b{color:#ffffff;font-weight:600;font-size:15px;letter-spacing:var(--ls-body)}
@@ -1370,18 +1372,10 @@ p a:hover,li a:hover,.quiet a:hover,.caveat a:hover{border-bottom-color:rgba(27,
     <p class="hk">Discovery System</p>
     <h1>Система агентов, которой <em>ты владеешь</em></h1>
     <p class="hlede">Система собрана на твоих ключах и живёт у тебя. Поэтому тебе не придётся платить второй раз и просить доступ к своему же агенту: код, данные и ключи остаются у тебя — забрал и работает без меня.</p>
-    <p class="hcost"><span>гайд <b>5 000 ₽</b></span><span>сборка <b>10 000 ₽</b></span><span>внедрение <b>от 40 000 ₽</b></span><span>сопровождение <b>от 20 000 ₽/мес</b></span></p>
+    <p class="hlede2">Сейчас даю: гайд — <b>5 000 ₽</b>, сборка — <b>10 000 ₽</b>, внедрение — <b>от 40 000 ₽</b>, сопровождение — <b>от 20 000 ₽/мес</b>. Сценарии и память настраиваю сам; модель — единственное, что не твоё, — арендуется у провайдера или ставится локально.</p>
     <div class="hcta"><a class="btn btn-p" href="service.html">Услуги и цены <span aria-hidden="true">→</span></a><a class="quiet-link" href="#tools">на чём это держится</a></div>
   </div>
-  <div class="hright2">
-    <p class="hr2-k">что за чем</p>
-    <ul class="hr2-l">
-      <li><b>гайд</b><span>как собрать и отладить своего агента — делаешь сам</span></li>
-      <li><b>сборка</b><span>гайд под твой случай: конфиг, ключи, лимит, отладка с тобой</span></li>
-      <li><b>внедрение</b><span>сценарии, интеграции и память настраиваю за тебя</span></li>
-    </ul>
-    <p class="hr2-note">модель — единственное, что не твоё: арендуется у провайдера или ставится локально</p>
-  </div>
+  
 </div>
 </div>
 
