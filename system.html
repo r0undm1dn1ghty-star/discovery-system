@@ -1613,45 +1613,9 @@ function draw() {
   /* the labels: where each layer's right edge lands on screen, and one column just past the widest of them */
   if (via <= 0) { etichette.forEach((el) => { el.firstElementChild.style.opacity = 0; }); return; }
   const sr = scena.getBoundingClientRect();
-  /* прямоугольники всех слоёв: чтобы понять, какая полоса слоя реально открыта */
-  const rects = strati.map((st) => st.getBoundingClientRect());
-  /* Открытая полоса слоя = его прямоугольник МИНУС всё, что закрыли слои ближе к зрителю.
-     Раньше брали «от низа самого переднего слоя до своего низа» — и у заднего слоя
-     (контроль) открытая полоса вырождалась в 1px у нижнего края, поэтому его сноска
-     вставала ниже «моделей»: подписи 05 и 06 менялись местами. Теперь берём самый
-     большой неперекрытый отрезок по вертикали — он есть у любого слоя. */
-  const punti = rects.map((r, k) => {
-    const cover = [];
-    for (let j = k + 1; j < rects.length; j += 1) {
-      const a = Math.max(rects[j].top, r.top), b = Math.min(rects[j].bottom, r.bottom);
-      if (b > a) cover.push([a, b]);
-    }
-    cover.sort((p, q) => p[0] - q[0]);
-    const merged = [];
-    cover.forEach((s) => {
-      const last = merged[merged.length - 1];
-      if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]);
-      else merged.push([s[0], s[1]]);
-    });
-    let cur = r.top, best = [r.top, Math.min(r.bottom, r.top + 2)];
-    merged.forEach((s) => {
-      if (s[0] - cur > best[1] - best[0]) best = [cur, s[0]];
-      cur = Math.max(cur, s[1]);
-    });
-    if (r.bottom - cur > best[1] - best[0]) best = [cur, r.bottom];
-    const hPill = (etichette[0] && etichette[0].firstElementChild.offsetHeight) || 35;
-    let centro = best[0] + hPill * 0.7;
-    /* передняя карточка открыта целиком: её полоса в 3 раза выше ярлыка, и центр
-       уводил сноску в середину карточки. Для таких полос берём низ — торец, как у всех. */
-    return { x: r.right - sr.left, edge: r.right - sr.left, y: centro - sr.top };
-  });
-  /* Ровная лестница: подписи идут в порядке слоёв с одинаковым шагом.
-     Нужна на переходных кадрах, когда стопка ещё не разошлась и у заднего слоя
-     открытой полосы нет совсем — иначе его подпись прыгает наверх. */
-  const PASSO = ((etichette[0] && etichette[0].firstElementChild.offsetHeight) || 35) + 6;
-  for (let k = punti.length - 2; k >= 0; k -= 1) {
-    if (punti[k].y < punti[k + 1].y + PASSO) punti[k].y = punti[k + 1].y + PASSO;
-  }
+  /* сноска привязана к ЯКОРЮ внутри своего слоя (data-ancora): пилюля живёт
+     на уровне своей карточки и двигается вместе с ней при разъезде слоёв. */
+  const punti = ancore.map((a) => { const r = a.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top }; });
   const gapPill = Math.max(12, Math.min(26, larga * 0.028)); /* длина выноски: на телефоне короче, чтобы пилюля не упиралась в край */
   etichette.forEach((el, i) => {
     const v = S.et[i];
