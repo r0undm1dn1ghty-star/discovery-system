@@ -108,7 +108,7 @@
 .wiz-next[disabled]{opacity:.4;cursor:not-allowed;transform:none}
 .wiz-hint{font-size:12.5px;color:var(--dim);line-height:1.5;margin:12px 0 0}
 .auto-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.auto-card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px;padding-right:44px;cursor:pointer;transition:.15s;font-family:inherit}
+.auto-card{position:relative;display:flex;flex-direction:column;gap:var(--sp-item);text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px;padding-right:44px;cursor:pointer;transition:.15s;font-family:inherit}
 .auto-card:hover{border-color:var(--primary-line)}
 .auto-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .ac-dot{position:absolute;top:16px;right:16px;width:20px;height:20px;border:2px solid var(--line2);border-radius:50%;background:transparent;transition:.15s;flex:0 0 auto}
@@ -161,7 +161,7 @@
   .opt .d,.task .d,.conn .d{font-size:14px;color:var(--body);margin-top:4px;line-height:1.55}
   .opt .tag,.task .econ{display:inline-block;font-size:14px;font-weight:600;padding:4px 10px;border-radius:10px;margin-top:8px;color:var(--up);background:rgba(14,122,76,.10);border:1px solid rgba(14,122,76,.30)}
   .opt.selected .tag,.task.selected .econ{color:#f2f6ff;background:var(--primary);border-color:var(--primary)}
-  .row{display:flex;flex-wrap:wrap;gap:8px}
+  .row{display:flex;flex-wrap:wrap;gap:var(--sp-item)}
   .pill{border:1px solid var(--line2);border-radius:10px;padding:8px 15px;cursor:pointer;background:var(--panel2);font-size:14px;color:var(--txt);transition:.15s}
   .pill:hover{border-color:var(--primary)}
   .pill.selected{border-color:var(--primary);background:var(--primary-dim);color:var(--primary-l);box-shadow:0 0 1px var(--primary) inset}
@@ -193,7 +193,7 @@
   .seg button.on{background:var(--primary-dim);border-color:var(--primary);color:var(--primary-l);font-weight:600}
   .chips{display:flex;flex-direction:column;gap:12px}
   .chip-grp-t{font-size:14px;color:var(--txt);font-weight:600;margin-bottom:8px}
-  .chip-grp-b{display:flex;gap:8px;flex-wrap:wrap}
+  .chip-grp-b{display:flex;gap:var(--sp-item);flex-wrap:wrap}
   .chips button{padding:8px 13px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--body);font-size:14px;font-family:inherit;cursor:pointer;transition:.15s;min-height:38px}
   .chips button:hover{border-color:var(--primary-line);color:var(--txt)}
   .chips button.on{background:var(--primary-dim);border-color:var(--primary);color:var(--primary-l);font-weight:600}
@@ -223,7 +223,7 @@
   .diag{background:rgba(27,42,107,.04);border:1px solid rgba(27,42,107,.18);border-radius:12px;padding:16px 18px;margin-top:16px}
   .diag-tag{font-family:monospace;font-size:11px;letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--primary-l);margin-bottom:8px}
   .diag-lead{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:12px}
-  .diag-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:12px}
+  .diag-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-item) 14px;margin-bottom:12px}
   .diag-item{font-size:14px;color:var(--txt);padding-left:16px;position:relative;line-height:1.5}
   .diag-item::before{content:"→";position:absolute;left:0;color:var(--primary-l)}
   .diag-note{font-size:14px;color:var(--body);line-height:1.55;margin-bottom:16px}
@@ -232,7 +232,7 @@
   .spec .row2{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
   .spec .name{font-size:var(--fs-15);font-weight:700}
   .spec .name span{font-size:12.5px;font-weight:600;color:var(--primary-l);letter-spacing:var(--ls-caps);text-transform:uppercase;margin-left:8px}
-  .spec ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  .spec ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-item) 18px}
   .spec li{font-size:14px;color:var(--muted);padding:4px 0;display:flex;gap:8px;align-items:flex-start}
   .spec li svg{width:14px;height:14px;stroke:var(--up);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:2px}
   .spec li b{color:var(--txt);font-weight:600}
@@ -274,7 +274,7 @@
   .leadform input[type=email]:focus{outline:none;border-color:var(--primary)}
   .leadform .err{color:var(--down);font-size:14px;margin-bottom:8px;display:none}
   .leadform .ok{color:var(--up);font-size:14px;margin-bottom:8px;display:none}
-  .leadform .pay-rows{display:flex;flex-direction:column;gap:8px;margin:16px 0 16px;padding:2px}
+  .leadform .pay-rows{display:flex;flex-direction:column;gap:var(--sp-item);margin:16px 0 16px;padding:2px}
 .leadform .pay-row{display:flex;justify-content:space-between;align-items:center;gap:12px;
 background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .leadform .pay-row.copyable{cursor:pointer;transition:border-color .15s}
@@ -301,7 +301,7 @@ background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:
   .hero{padding:8px 0 0 !important}
   .hero h1{max-width:18em !important}
   .hero p{max-width:38em !important}
-  .spec ul{gap:12px !important}
+  .spec ul{gap:var(--sp-item) !important}
   .leadform{margin-top:28px !important; padding:28px 32px !important}
   section, .wrap > .card + .card{margin-top:8px}
   @media(max-width:640px){
@@ -358,7 +358,7 @@ background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:
 .year .brow.total span{opacity:1}
 .year .brow.total b{color:var(--up)}
 .limits{margin:16px 0 0;padding:16px 16px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.02)}
-.lim-row{display:flex;gap:8px;font-size:14px;line-height:1.5;padding:4px 0;align-items:flex-start}
+.lim-row{display:flex;gap:var(--sp-item);font-size:14px;line-height:1.5;padding:4px 0;align-items:flex-start}
 .lim-row .m{flex:0 0 auto;font-weight:600}
 .lim-row.in .m{color:var(--up)}
 .lim-row.out .m{color:#e0a458}
@@ -569,7 +569,7 @@ h2{font-size:clamp(22px,5.5vw,28px)}
 .hc-note{grid-column:1/-1;font-size:14px;color:var(--muted);line-height:1.45;margin-top:4px}
 .hc-sub{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
 /* Таблица «человек vs агент» — Fin-стиль, статья за статьёй */
-.hc-table{display:flex;flex-direction:column;gap:8px}
+.hc-table{display:flex;flex-direction:column;gap:var(--sp-item)}
 .hcr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;padding:8px 12px;background:rgba(255,255,255,.02);border:1px solid var(--primary-line);border-radius:10px}
 .hcr span{font-size:14px;color:var(--txt)}
 .hcr b{font-size:var(--fs-15);font-weight:700;color:var(--txt);white-space:nowrap}
@@ -577,7 +577,7 @@ h2{font-size:clamp(22px,5.5vw,28px)}
 .hcr.total{border-color:rgba(27,42,107,.4);background:rgba(27,42,107,.06)}
 .hcr.total span{font-weight:600}
 .hcr.total b{color:var(--primary-l);font-size:var(--fs-17)}
-@media (max-width:560px){.hero-compare{grid-template-columns:1fr;gap:8px}.hc-cell.after{text-align:left}.hc-arrow{display:none}}
+@media (max-width:560px){.hero-compare{grid-template-columns:1fr;gap:var(--sp-item)}.hc-cell.after{text-align:left}.hc-arrow{display:none}}
 </style>
 <link rel="stylesheet" href="ds-nav-fix.css?v=20261110d"/>
 
@@ -627,7 +627,7 @@ header.nav nav{font-size:14px!important;gap:24px!important;margin-left:auto!impo
 .hero{padding:clamp(28px,4vw,44px) 0 clamp(26px,3.4vw,38px)!important}
 
 /* ── карточка шага: воздух по бокам, а не 96px сверху ── */
-.wiz-step{padding:clamp(22px,2.6vw,32px) clamp(22px,3vw,40px)!important;margin-bottom:20px!important}
+.wiz-step{padding:clamp(24px,2.6vw,32px) clamp(24px,3vw,40px)!important;margin-bottom:var(--sp-item)!important}
 .ws-title{margin:0 0 8px!important}
 .ws-sub{margin:0 0 20px!important;max-width:640px!important}
 
@@ -654,7 +654,7 @@ header.nav nav{font-size:14px!important;gap:24px!important;margin-left:auto!impo
   .role-grid{grid-template-columns:1fr!important}
   .wp{flex:1 1 0!important}
   .opts,.tasks,.conns{grid-template-columns:1fr!important}
-  .wiz-step{padding:20px 18px!important}
+  .wiz-step{padding:20px 16px!important}
 }
 
 /* «Спасение агента» — только если агент уже стоит */
