@@ -1664,7 +1664,7 @@ function draw() {
     /* выноска начинается на торце слоя и идёт до пилюли.
        Если подпись не влезает в сцену (узкий телефон) — сначала укорачиваем выноску,
        потом, если совсем нет места, подвигаем пилюлю и убираем выноску. */
-    let x = q.edge, lead = gapPill;
+    let x = q.x, lead = gapPill;
     if (x + lead + 12 + pillW > sr.width - 4) {
       lead = Math.max(0, sr.width - 4 - 12 - pillW - x);
       if (lead < 10) { lead = 0; x = Math.max(0, sr.width - 4 - pillW - 12); }
