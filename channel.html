@@ -23,7 +23,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--ds-dark);color:var(--body);font:400 17px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(720px 480px at 82% -6%,rgba(77,104,220,.30),transparent 68%),radial-gradient(640px 520px at -8% 34%,rgba(77,104,220,.10),transparent 70%),radial-gradient(560px 420px at 55% 112%,rgba(143,168,255,.07),transparent 72%)}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(720px 480px at 82% -6%,rgba(77,104,220,.40),transparent 68%),radial-gradient(640px 520px at -8% 34%,rgba(77,104,220,.18),transparent 70%),radial-gradient(560px 420px at 55% 112%,rgba(143,168,255,.14),transparent 72%)}
 body:after{content:"";pointer-events:none;opacity:.05;position:fixed;inset:0;z-index:3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* плазма: страница целиком — одна тёмная зона, поэтому слой фиксированный и непрерывный (без стыков) */
 #heroFx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
@@ -766,6 +766,7 @@ requestAnimationFrame(function(){requestAnimationFrame(reveal);});
 setTimeout(reveal,350);
 })();
 </script>
+<script src="ds-plasma.js" defer></script>
 <script src="ds-mnav.js?v=20261125a" defer></script>
 <script src="channel-map.js?v=20261125d" defer>
 
