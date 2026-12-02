@@ -1718,27 +1718,6 @@ if (REDUCED) {
 
   const tl = costruisci();
   draw();
-  /* автопоказ: пока не листали — сцена сама расходится на уровни */
-  let touched = false;
-  const markTouched = () => { touched = true; };
-  window.addEventListener('wheel', markTouched, { once: true, passive: true });
-  window.addEventListener('touchstart', markTouched, { once: true, passive: true });
-  window.addEventListener('keydown', markTouched, { once: true });
-  setTimeout(() => {
-    if (touched || /demo=0/.test(location.search)) return;
-    const maxS = document.documentElement.scrollHeight - innerHeight;
-    const target = Math.min(maxS, corsa.offsetTop + (corsa.offsetHeight - innerHeight) * 0.62);
-    const from = window.scrollY;
-    if (Math.abs(target - from) < 40) return;
-    const dur = 3000, t0 = performance.now();
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      window.scrollTo(0, from + (target - from) * e);
-      if (k < 1 && !touched) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, 900);
   /* the screen in use as the page opens: the chart line draws and the numbers count */
   gsap.to(S, { traccia: 1, duration: 1.4, ease: 'power2.inOut', delay: 0.3, onUpdate: draw });
   gsap.to(S, { conta: 1, duration: 1.2, ease: 'power3.out', delay: 0.45, onUpdate: draw });
