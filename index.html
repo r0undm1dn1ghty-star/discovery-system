@@ -401,16 +401,7 @@ footer a:hover{text-decoration:underline}
 @media(max-width:640px){ .cslide{flex:0 0 min(300px,82vw)} }
 .cs-who{font:400 14px/1.35 var(--mono);color:var(--meta);margin:-2px 0 2px}
 /* ═══ голоса: живые цитаты из переписок (без имён, выдуманных нет) ═══ */
-.voicegrid{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(16px,2.4vw,28px);margin-top:clamp(18px,2.4vw,26px)}
-.voice{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;margin:0}
-.voice q{font:500 clamp(20px,2vw,26px)/1.35 var(--disp);color:var(--ink);letter-spacing:var(--ls-head);quotes:'«' '»'}
-.voice .vs{font:400 14px/1.45 var(--mono);color:var(--meta);margin-top:auto;padding-top:14px;border-top:1px solid var(--hair)}
-.voice .vs b{color:var(--navy);font-weight:500}
-.voicewrap{display:grid;gap:clamp(16px,2.4vw,28px);align-content:stretch}
-.vchip{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline}
-.vchip b{font:500 24px/1.1 var(--mono);color:var(--navy);letter-spacing:var(--ls-head)}
-.vchip span{font-size:15px;line-height:1.5;color:var(--body)}
-@media(max-width:760px){.voicegrid{grid-template-columns:1fr}}
+
 .tg-chip{align-self:center;margin:8px auto 2px;padding:8px 12px;border-radius:11px;background:rgba(143,168,255,.14);border:1px solid rgba(143,168,255,.32);font:500 14px/1.2 var(--sans);color:#cfe0ff;text-align:center}
 .tg-kb button:disabled{opacity:.55;cursor:default}
 
@@ -1420,24 +1411,6 @@ footer p { margin: 2px 0; }
   <button class="cbtn next" type="button" aria-label="Следующий">→</button>
 </div>
 <div class="cprog"><i id="cprogbar"></i></div>
-</div>
-</section>
-<section id="voices">
-<div class="wrap">
-<div class="shead">
-<h2>Голоса из переписок</h2>
-<p class="s">Реальные сообщения клиентов о своих внедрениях. Без ретуши и без имён.</p>
-</div>
-<div class="voicegrid">
-<figure class="voice">
-<q>Реестр и наименование показывает точно как в моём эталоне</q>
-<figcaption class="vs">кадастровый инженер · <b>АРГО Чертёж</b> · кейс 09</figcaption>
-</figure>
-<div class="voicewrap">
-<div class="vchip"><b>9 из 9</b><span>внедрений — платные, за каждое платили. Ни одна сборка не сделана «для витрины».</span></div>
-<div class="vchip"><b>45</b><span>атак красной команды на ночного агента — журнал прогонов открыт: что ломали, что нашлось, что починено.</span></div>
-</div>
-</div>
 </div>
 </section>
 <section id="doors">
