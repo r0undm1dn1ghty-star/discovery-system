@@ -355,53 +355,19 @@ footer a:hover{text-decoration:underline}
 
 }
 
-/* ═══ кейсы: слайдер из 9 карточек (канон 25.10) ═══ */
-.cslider{position:relative;margin-top:clamp(18px,2.4vw,26px)}
-.cviewport{overflow:hidden;padding:2px 0 10px}
-.ctrack{display:flex;gap:16px;will-change:transform;transition:transform .72s cubic-bezier(.22,.61,.36,1)}
-.cslide{flex:0 0 330px;display:flex;flex-direction:column;gap:8px;
- border:1px solid var(--hair);border-radius:14px;background:#fff;padding:16px 18px 16px;min-height:0}
-.cs-top{display:flex;justify-content:space-between;align-items:center}
-.cs-tag{font:500 14px/1 var(--mono);color:var(--navy);border:1px solid rgba(27,42,107,.28);border-radius:10px;padding:8px 9px}
-.cs-n{font:400 14px/1 var(--mono);color:var(--meta)}
-.cs-h{font:500 19px/1.22 var(--disp);color:var(--ink);margin:2px 0 0;letter-spacing:var(--ls-head)}
-.cs-task{font-size:15px;line-height:1.5;color:var(--body);margin:0}
-.cs-ba{display:grid;gap:var(--sp-item);margin:4px 0 0}
-.cs-ba div{display:grid;grid-template-columns:44px 1fr;gap:var(--sp-item);align-items:start}
-.cs-ba dt{font:500 14px/1.4 var(--mono);color:var(--meta);text-transform:lowercase}
-.cs-ba dd{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
-.cs-ba div:last-child dt{color:var(--navy)}
-.cs-shot{background:var(--ds-dark);border-radius:10px;padding:8px 12px;display:grid;gap:1px;margin-top:auto;min-height:146px}
-.cs-l{font:400 14px/1.45 var(--mono);color:#c8d2e6;white-space:pre-wrap}
-.cs-l.c{color:var(--ds-peri)}
-.cs-l.e{line-height:8px}
-.cs-num{font:500 14.5px/1.45 var(--mono);color:var(--navy);margin:8px 0 0}
-.cbtn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
- border:1px solid var(--hair);background:#fff;color:var(--ink);cursor:pointer;z-index:3;font-size:15px}
-.cbtn.prev{left:-8px}.cbtn.next{right:-8px}
-.cbtn:hover{border-color:var(--navy);color:var(--navy)}
-.cbtn[disabled]{opacity:.35;cursor:default}
-.cprog{height:2px;background:var(--hair);border-radius:2px;margin-top:8px;overflow:hidden}
-.cprog i{display:block;height:100%;width:100%;background:var(--navy);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s var(--ease)}
-.cnote{margin-top:16px;font:400 14px/1.6 var(--mono);color:var(--meta);max-width:70ch}
-@media(max-width:640px){
- .cslide{flex:0 0 min(302px,80vw);min-height:auto}
- .cbtn{display:none}
-}
-@media(prefers-reduced-motion:reduce){.ctrack{transition:none}}
-
-/* кейсы: цифра → что стало → чем проверено */
-.cslide{position:relative;flex:0 0 330px;display:flex;flex-direction:column;gap:12px;
- border:1px solid var(--hair);border-radius:14px;background:#fff;padding:24px 22px 22px}
-.cs-m{font:500 clamp(40px,3.6vw,58px)/1 var(--mono);color:var(--navy);letter-spacing:var(--ls-head)}
-.cs-what{font:500 18px/1.35 var(--disp);color:var(--ink);margin:0}
-.cs-proof{margin:auto 0 0;font-size:15px;line-height:1.5;color:var(--body);padding-top:16px;border-top:1px solid var(--hair)}
-.cs-proof span{display:block;font:500 14px/1 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--meta);margin-bottom:8px}
-.cs-n{position:absolute;top:20px;right:20px;font:400 14px/1 var(--mono);color:var(--meta)}
-@media(max-width:640px){ .cslide{flex:0 0 min(300px,82vw)} }
-.cs-who{font:400 14px/1.35 var(--mono);color:var(--meta);margin:-2px 0 2px}
-/* ═══ голоса: живые цитаты из переписок (без имён, выдуманных нет) ═══ */
-
+/* ═══ кейсы: ArcGallery — бесконечная WebGL-лента (порт ReactHive, MIT) ═══ */
+.arcwrap{position:relative;height:clamp(540px,88vh,860px);touch-action:pan-y;overflow:hidden;
+ user-select:none;-webkit-user-select:none;cursor:grab}
+.arcwrap:active{cursor:grabbing}
+.arcwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* фолбэк без WebGL2: простая сетка карточек из списка */
+.arcwrap.no-webgl canvas{display:none}
+.arcwrap.no-webgl #arc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;
+ padding:24px;list-style:none;position:static;clip:auto;width:auto;height:auto}
+.arcwrap.no-webgl #arc-list li{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:18px 20px}
+.arcwrap.no-webgl #arc-list li b{display:block;font:500 26px/1.1 var(--mono);color:var(--navy)}
+.arcwrap.no-webgl #arc-list li span{display:block;font-size:14px;color:var(--meta);margin-top:6px}
 .tg-chip{align-self:center;margin:8px auto 2px;padding:8px 12px;border-radius:11px;background:rgba(143,168,255,.14);border:1px solid rgba(143,168,255,.32);font:500 14px/1.2 var(--sans);color:#cfe0ff;text-align:center}
 .tg-kb button:disabled{opacity:.55;cursor:default}
 
@@ -1338,79 +1304,12 @@ footer p { margin: 2px 0; }
 <div class="wrap">
 <div class="shead">
 <h2>Девять внедрений</h2>
-<p class="s">Каждая карточка — цифра, что стало и чем это проверено. Цена для нового клиента — в прайсе.</p>
+<p class="s">Лента кейсов: листается скроллом и драгом, на телефоне — свайпом. Каждая карточка — цифра, что стало и чем это проверено.</p>
 </div>
-<div class="cslider">
-  <div class="cviewport" id="cviewport"><div class="ctrack" id="ctrack">
-<article class="cslide" data-i="0">
-  <span class="cs-m">×19</span>
-  <p class="cs-who">кадастровый инженер · АРГО Чертёж · услуги</p>
-  <p class="cs-what"><b>Было:</b> квартал — 37,5 минуты разметки руками.<br><b>Стало:</b> 2 минуты — файл собирается из выписки, в 19 раз быстрее.</p>
-  <p class="cs-proof"><span>чем проверено</span>Замер при проверке на живом квартале: 33 объекта, 291 подпись без ручного ввода, площади 23/23 сошлись с выпиской.</p>
-  <span class="cs-n">01</span>
-</article>
-<article class="cslide" data-i="1">
-  <span class="cs-m">24/7</span>
-  <p class="cs-who">сервисный бизнес · учёт смен и смет · услуги</p>
-  <p class="cs-what"><b>Было:</b> смены и сметы в тетради и Excel. <b>Стало:</b> голос в таблицу, две сводки в день, круглосуточно.</p>
-  <p class="cs-proof"><span>чем проверено</span>Журнал операций у клиента на его сервере — видно каждую строку.</p>
-  <span class="cs-n">02</span>
-</article>
-<article class="cslide" data-i="2">
-  <span class="cs-m">12</span>
-  <p class="cs-who">главбух · 12 компаний · бухгалтерия</p>
-  <p class="cs-what"><b>Было:</b> сверка по каждой компании руками. <b>Стало:</b> 12 компаний ведёт один человек с агентом.</p>
-  <p class="cs-proof"><span>чем проверено</span>Обезличивание до модели по 152-ФЗ, первичка и регистры по 402-ФЗ, подпись за человеком.</p>
-  <span class="cs-n">03</span>
-</article>
-<article class="cslide" data-i="3">
-  <span class="cs-m">×40</span>
-  <p class="cs-who">ювелирный бренд · радар ниши</p>
-  <p class="cs-what"><b>Было:</b> 5–6 000 ₽/мес чужих подписок. <b>Стало:</b> 150 ₽/мес своих расходников.</p>
-  <p class="cs-proof"><span>чем проверено</span>Аудит зависимостей скилла: три платных сервиса заменены своим кодом.</p>
-  <span class="cs-n">04</span>
-</article>
-<article class="cslide" data-i="4">
-  <span class="cs-m">1</span>
-  <p class="cs-who">дизайнер-фрилансер · креатив</p>
-  <p class="cs-what"><b>Было:</b> макеты и ноль кода. <b>Стало:</b> рабочая сборка на Unity без программиста.</p>
-  <p class="cs-proof"><span>чем проверено</span>Проект собран: сцены, скрипты, ассеты из его же макетов.</p>
-  <span class="cs-n">05</span>
-</article>
-<article class="cslide" data-i="5">
-  <span class="cs-m">14</span>
-  <p class="cs-who">продакшн · видео и нарезки · контент</p>
-  <p class="cs-what"><b>Было:</b> 2 ч 40 мин сырья, нарезка вручную. <b>Стало:</b> 14 нарезок, 5 отобрано, сценарии готовы.</p>
-  <p class="cs-proof"><span>чем проверено</span>Лог обработки: сколько файлов, сколько нарезок, что отобрано.</p>
-  <span class="cs-n">06</span>
-</article>
-<article class="cslide" data-i="6">
-  <span class="cs-m">62</span>
-  <p class="cs-who">маркетолог · поиск работы · карьера</p>
-  <p class="cs-what"><b>Было:</b> 62 вакансии в закладках, отклики руками. <b>Стало:</b> разбор и отклик под каждую — оффер.</p>
-  <p class="cs-proof"><span>чем проверено</span>Сопроводительное собирается из текста вакансии, отбор — по стеку, а не по заголовку. Оффер получен.</p>
-  <span class="cs-n">07</span>
-</article>
-<article class="cslide" data-i="7">
-  <span class="cs-m">14</span>
-  <p class="cs-who">B2B-исследование · рынок</p>
-  <p class="cs-what"><b>Было:</b> источники вручную и без дат. <b>Стало:</b> 14 источников с датами за один прогон.</p>
-  <p class="cs-proof"><span>чем проверено</span>Отдельно указано, что данные НЕ доказывают — границы не сглажены.</p>
-  <span class="cs-n">08</span>
-</article>
-<article class="cslide" data-i="8">
-  <span class="cs-m">0,64 ₽</span>
-  <p class="cs-who">открытый инструмент · лидген</p>
-  <p class="cs-what"><b>Было:</b> сбор лидов руками. <b>Стало:</b> 0,64 ₽ за прогон, 0,85 ₽ за лид, 38 ₽/мес за 60 прогонов.</p>
-  <p class="cs-proof"><span>чем проверено</span>Замер по 7 прогонам 15–22.10.2026: 38 ₽ за 60 прогонов, ~45 лидов/мес.</p>
-  <span class="cs-n">09</span>
-</article>
 </div>
-</div></div>
-  <button class="cbtn prev" type="button" aria-label="Предыдущий">←</button>
-  <button class="cbtn next" type="button" aria-label="Следующий">→</button>
-</div>
-<div class="cprog"><i id="cprogbar"></i></div>
+<div class="arcwrap" id="arc">
+<canvas aria-hidden="true"></canvas>
+<ul class="sr-only" id="arc-list"></ul>
 </div>
 </section>
 <section id="doors">
@@ -1836,50 +1735,20 @@ document.querySelectorAll('.msvg').forEach(function(s){io.observe(s);});
 </script>
 
 <script>
-/* слайдер кейсов: 9 карточек, сдвиг трансформом, автопрокрутка до первого касания */
-(function(){
-  var vp=document.getElementById('cviewport'), track=document.getElementById('ctrack');
-  if(!vp||!track) return;
-  var bar=document.getElementById('cprogbar');
-  var prev=document.querySelector('.cbtn.prev'), next=document.querySelector('.cbtn.next');
-  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var i=0, timer=null;
-
-  function cardW(){ var c=track.querySelector('.cslide'); return c? c.getBoundingClientRect().width : 330; }
-  function gap(){ return parseFloat(getComputedStyle(track).gap)||16; }
-  function perView(){ return Math.max(1, Math.floor((vp.clientWidth+gap())/(cardW()+gap()))); }
-  function maxIndex(){ return Math.max(0, track.children.length - perView()); }
-  function render(){
-    i=Math.min(i, maxIndex());
-    track.style.transform='translateX('+(-i*(cardW()+gap()))+'px)';
-    if(prev) prev.disabled = i<=0;
-    if(next) next.disabled = i>=maxIndex();
-    if(bar) bar.style.transform = 'scaleX('+(maxIndex()>0 ? (i/maxIndex()) : 0)+')';
-  }
-  function go(d){ i=Math.max(0, Math.min(maxIndex(), i+d)); render(); }
-  function stop(){ if(timer){clearInterval(timer); timer=null;} }
-  function start(){
-    if(reduced||timer) return;
-    timer=setInterval(function(){
-      if(document.hidden) return;
-      if(i>=maxIndex()){ i=0; render(); } else { go(1); }
-    },4200);
-  }
-  if(prev) prev.addEventListener('click',function(){stop();go(-1);});
-  if(next) next.addEventListener('click',function(){stop();go(1);});
-  ['pointerdown','wheel','touchstart','focusin','keydown'].forEach(function(ev){
-    vp.addEventListener(ev,stop,{passive:true});
-  });
-  vp.addEventListener('mouseenter',stop);
-  window.addEventListener('resize',render);
-  document.addEventListener('keydown',function(e){
-    if(e.key==='ArrowRight'){stop();go(1);}
-    if(e.key==='ArrowLeft'){stop();go(-1);}
-  });
-  render(); start();
-  window.__slider={go:go,index:function(){return i;},max:maxIndex,perView:perView};
-})();
+/* данные арки: новейший кейс первым (антихронология) */
+window.ARC_ITEMS=[
+ {image:'assets/arc/c1.png',title:'Кадастр · АРГО',caption:'Квартал: 37,5 минуты руками → 2 минуты. Площади 23/23 сошлись с выпиской.'},
+ {image:'assets/arc/c2.png',title:'Смены и сметы',caption:'Голос в таблицу, две сводки в день, круглосуточно. Журнал операций у клиента.'},
+ {image:'assets/arc/c3.png',title:'Главбух · 12 компаний',caption:'Сверка без рук, обезличивание по 152-ФЗ, подпись за человеком.'},
+ {image:'assets/arc/c4.png',title:'Радар ниши',caption:'Чужие подписки 5–6 000 ₽/мес → свои расходники 150 ₽/мес.'},
+ {image:'assets/arc/c5.png',title:'Дизайн → Unity',caption:'Макеты фрилансера в рабочей сборке без программиста.'},
+ {image:'assets/arc/c6.png',title:'Видео и нарезки',caption:'2 ч 40 мин сырья → 14 нарезок, 5 отобрано. Лог обработки.'},
+ {image:'assets/arc/c7.png',title:'Карьера',caption:'62 вакансии: разбор и отклик под каждую — оффер получен.'},
+ {image:'assets/arc/c8.png',title:'B2B-исследование',caption:'14 источников с датами за один прогон, границы данных указаны.'},
+ {image:'assets/arc/c9.png',title:'Лидген-инструмент',caption:'0,64 ₽ за прогон, 0,85 ₽ за лид. Замер по 7 прогонам 15–22.10.2026.'}
+];
 </script>
+<script src="arc-gallery.js"></script>
 <script>
 /* цели объектов проверки блока «кто делает» → 113187640 */
 (function(){
