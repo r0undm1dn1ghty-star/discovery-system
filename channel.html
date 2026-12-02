@@ -435,7 +435,7 @@ h2{font-size:var(--fs-h2);line-height:1.15}
 
 /* ×350 — смысловой центр шкалы, а не сноска */
 .scale-rule b{top:50%;transform:translate(-50%,-50%);font:500 clamp(24px,3vw,32px)/1 var(--disp);letter-spacing:var(--ls-head);color:var(--acc);background:#0e1526;padding:0 14px}
-.scale-rule em{position:absolute;left:50%;transform:translateX(-50%);top:14px;font:500 11px/1.4 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--meta);font-style:normal;white-space:nowrap}
+.scale-rule em{position:absolute;left:50%;transform:translateX(-50%);top:-36px;font:500 11px/1.4 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--meta);font-style:normal;white-space:nowrap}
 .scale-rule{margin:36px 0 0}
 
 /* --- посты как лента канала, а не три карточки --- */
@@ -531,14 +531,9 @@ h2{font-size:var(--fs-h2);line-height:1.15}
 </div></header>
 <div class="wrap">
   <section class="hero">
-    <div class="kicker">Discovery System · канал о рынке ИИ-агентов в России</div>
+    <div class="kicker">канал о рынке ИИ-агентов в России</div>
     <h1>У каждого сигнала —<br>цифра, источник и дата</h1>
-    <p class="lede">Разборы рынка ИИ-внедрений: цены, провалы, блокировки, счёт агента. Веду сам — Виктор Зайцев, внедряю агентов и показываю, что из этого выходит.</p>
-    <ul class="rules">
-      <li><b>цифра</b><span>что сколько стоит, в рублях</span></li>
-      <li><b>источник</b><span>откуда факт — ссылкой</span></li>
-      <li><b>дата</b><span>когда это было правдой</span></li>
-    </ul>
+    <p class="lede">Веду сам — Виктор Зайцев, внедряю агентов и показываю, что из этого выходит: сколько стоит, где ломается, что в счёте агента.</p>
     <p class="hero-note">Рекламы в канале нет. Отписка в один тап.</p>
     <div class="cta">
       <a class="btn btn-g" href="#signals">Смотреть сигналы</a>
@@ -558,17 +553,16 @@ h2{font-size:var(--fs-h2);line-height:1.15}
         <div><b>350 000 ₽</b><span>внедрение под процесс</span></div>
       </div>
       <div class="scale-close">
-        <span>что закрывает сигнал до оплаты</span>
-        <b>цену рынка · место поломки · условия и блокировки</b>
-        <i>цифра · источник · дата</i>
+        <span>сигнал закрывает это до оплаты</span>
+        <b>сколько стоит работа · где она ломается<span style="white-space:nowrap"> · как проверить до оплаты</span></b>
       </div>
     </div>
   </section>
 
   <section id="signals" class="sec">
     <div class="sechead">
-      <h2>Как выглядят сигналы</h2>
-      <p class="s">Три последних поста — с цифрой, источником и датой. Открываются в Telegram.</p>
+      <h2>Последние три поста из канала</h2>
+      <p class="s">Клик открывает живой пост в Telegram.</p>
     </div>
 
     <div class="feed">
@@ -604,7 +598,7 @@ h2{font-size:var(--fs-h2);line-height:1.15}
       <div>
           <h2>300 рынков и 16 факторов,<br>которые их вытесняют</h2>
       </div>
-      <p class="s">300 рынков России и 16 факторов, которые их вытесняют. Точка — рынок: зелёные живут, красные почти мертвы. Нажми на точку — покажет стадию и что на неё давит. <b>Названий нет намеренно:</b> карта показывает масштаб и стадию.</p>
+      <p class="s">300 рынков России и 16 факторов, которые их вытесняют. Точка — рынок: зелёные живут, красные почти мертвы. Нажми на точку — покажет стадию и что на неё давит. <b>Названия рынков — в разборах канала:</b> карта показывает масштаб и стадию.</p>
     </div>
 
     <div class="mapcard">
@@ -634,24 +628,19 @@ h2{font-size:var(--fs-h2);line-height:1.15}
   <section id="profile" class="sec">
     <div class="sechead">
       <h2>Забирай бесплатно</h2>
-      <p class="s">Бесплатно. Новый сигнал каждые 2–4 дня.</p>
+      <p class="s">Новый сигнал каждые 2–4 дня. 500+ разборов уже в ленте.</p>
     </div>
 
     <div class="join" data-rise>
       <img class="join-ava" src="logo-5.png" alt="Discovery System">
       <div class="join-name"><b>Discovery System</b><span>@discoverysystem</span></div>
-      <p class="join-desc">Разборы рынка ИИ-внедрений: цены, провалы, блокировки, счёт агента. У каждого факта — цифра, источник и дата.</p>
+      <p class="join-desc">Что внедрение ИИ стоит по факту: цены сделок, счёт агента, провалы. С цифрой и источником в каждом посте.</p>
       <div class="join-live" aria-hidden="true">
         <span class="jl-dot"></span><span class="jl-tag">свежий сигнал</span>
         <b class="jl-num">999–350 000 ₽</b>
-        <span class="jl-meta">цена · 26.10</span>
-      </div>
-      <div class="join-stats">
-        <div><b>2–4 дня</b><span>новый сигнал</span></div>
-        <div><b>500+</b><span>сигналов в базе</span></div>
+        <span class="jl-meta">цена внедрения · 26.10</span>
       </div>
       <a class="btn btn-p join-btn" href="https://t.me/discoverysystem" target="_blank" rel="noopener">Подписаться — бесплатно</a>
-      <a class="join-alt" href="https://t.me/victorpinksight" target="_blank" rel="noopener">написать лично →</a>
     </div>
   </section>
 </div>
