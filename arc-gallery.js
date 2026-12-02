@@ -24,7 +24,7 @@
   var n = items.length;
 
   var VERT = '#version 300 es\nin vec2 aPos;uniform vec2 uView;uniform vec2 uCenter;uniform vec2 uSize;uniform float uBend;uniform float uDist;uniform float uReveal;out vec2 vUv;out float vBack;void main(){vec2 p=uCenter+aPos*uSize+vec2(0.0,(1.0-uReveal)*uSize.y*0.22);float nx=p.x/(uView.x*0.5);float g=exp(-pow(nx/0.5,2.0));float z=uBend*uDist*(0.2*g-0.1);float s=uDist/(uDist-z);gl_Position=vec4(p.x*s/(uView.x*0.5),-p.y*s/(uView.y*0.5),0.0,1.0);vUv=aPos+0.5;vBack=clamp(-z/(uDist*0.2),0.0,1.0);}';
-  var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D uText;uniform sampler2D uPhoto;uniform vec2 uSize;uniform vec4 uImg;uniform float uRadius;uniform float uPhotoAspect;uniform float uPar;uniform float uSplit;uniform float uReveal;in vec2 vUv;in float vBack;out vec4 o;vec2 photoUv(vec2 local){float rect=uImg.z/uImg.w;vec2 fit=rect>uPhotoAspect?vec2(1.0,uPhotoAspect/rect):vec2(rect/uPhotoAspect,1.0);fit/=1.38;return(local-0.5)*fit+0.5+vec2(uPar*(1.0-fit.x)*0.5,0.0);}void main(){float edge=1.0-uReveal*1.12;float shown=smoothstep(edge-0.06,edge+0.06,vUv.y);if(shown<=0.0)discard;vec2 split=vec2(uSplit,0.0);vec4 tc=texture(uText,vUv);vec4 text=vec4(texture(uText,vUv+split).r,tc.g,texture(uText,vUv-split).b,tc.a);text.a=max(text.a,max(text.r,text.b));vec2 px=vUv*uSize;vec2 hs=uImg.zw*0.5;vec2 q=abs(px-(uImg.xy+hs))-hs+uRadius;float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRadius;float inside=1.0-smoothstep(-0.75,0.75,d);vec2 local=(px-uImg.xy)/uImg.zw;vec2 puv=photoUv(local);vec3 photo=vec3(texture(uPhoto,puv+split*1.4).r,texture(uPhoto,puv).g,texture(uPhoto,puv-split*1.4).b);vec4 col=vec4(photo,1.0)*inside+text*(1.0-inside);col.rgb*=1.0-vBack*0.3;o=col*shown;}';
+  var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D uText;uniform sampler2D uPhoto;uniform vec2 uSize;uniform vec4 uImg;uniform float uRadius;uniform float uPhotoAspect;uniform float uPar;uniform float uSplit;uniform float uReveal;in vec2 vUv;in float vBack;out vec4 o;vec2 photoUv(vec2 local){float rect=uImg.z/uImg.w;vec2 fit=rect>uPhotoAspect?vec2(1.0,uPhotoAspect/rect):vec2(rect/uPhotoAspect,1.0);fit/=1.38;return(local-0.5)*fit+0.5+vec2(uPar*(1.0-fit.x)*0.5,0.0);}void main(){float edge=1.0-uReveal*1.12;float shown=smoothstep(edge-0.06,edge+0.06,vUv.y);if(shown<=0.0)discard;vec2 split=vec2(uSplit,0.0);vec4 tc=texture(uText,vUv);vec4 text=vec4(texture(uText,vUv+split).r,tc.g,texture(uText,vUv-split).b,tc.a);text.a=max(text.a,max(text.r,text.b));vec2 px=vUv*uSize;vec2 hs=uImg.zw*0.5;vec2 q=abs(px-(uImg.xy+hs))-hs+uRadius;float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRadius;float inside=1.0-smoothstep(-0.75,0.75,d);vec2 local=(px-uImg.xy)/uImg.zw;vec2 puv=photoUv(local);vec3 photo=vec3(texture(uPhoto,puv+split*1.4).r,texture(uPhoto,puv).g,texture(uPhoto,puv-split*1.4).b);vec4 col=vec4(photo.rgb*inside*(1.0-text.a)+text.rgb,inside*(1.0-text.a)+text.a);col.rgb*=1.0-vBack*0.3;o=col*shown;}';
 
   function shader(type, src) {
     var s = gl.createShader(type);
@@ -63,6 +63,10 @@
   });
   var textures = items.map(function () { return gl.createTexture(); });
   var photos = items.map(function () { return gl.createTexture(); });
+  var plasmaTex = gl.createTexture();
+  var getPlasma = window.__getArcPlasma || null;
+  var plasmaOn = false;
+  var staging = null, sctx = null;
   function upload(i) {
     var img = pictures[i];
     if (!img.complete || !img.naturalWidth) return;
@@ -87,17 +91,40 @@
     var c = document.createElement('canvas');
     c.width = cw; c.height = ch;
     var g = c.getContext('2d');
+    g.textBaseline = 'top';
+    // заголовок над кадром — кто получит агента
     var nm = size.name * dpr;
     g.font = '500 ' + nm + 'px ' + family;
-    g.fillStyle = '#8fa8ff';
-    g.textBaseline = 'top';
+    g.fillStyle = '#1b2a6b';
     g.fillText(it.title, 0, 0);
-    var top = size.top * dpr, ih = size.img * dpr;
+    var imgTop = Math.round(size.top * dpr), imgH = Math.round(size.img * dpr), cx = cw / 2;
+    // внутри кадра: адресат (тег)
+    g.font = '500 ' + Math.max(Math.round(size.w * 0.030 * dpr), 11) + 'px ' + family;
+    g.fillStyle = '#8fa8ff';
+    var tw = g.measureText(it.tag || '').width;
+    g.fillText(it.tag || '', cx - tw / 2, imgTop + imgH * 0.13);
+    // метрика белым
+    var mf = Math.max(Math.round(size.w * 0.135 * dpr), 26);
+    g.font = '500 ' + mf + 'px ' + family;
+    g.fillStyle = '#eef2fb';
+    var mb = g.measureText(it.metric || '').width;
+    g.fillText(it.metric || '', cx - mb / 2, imgTop + imgH * 0.24);
+    // hair-линии
+    g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1;
+    var hw = cw * 0.5;
+    g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.62); g.lineTo(cx + hw / 2, imgTop + imgH * 0.62); g.stroke();
+    g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.88); g.lineTo(cx + hw / 2, imgTop + imgH * 0.88); g.stroke();
+    // строка эффекта
+    g.font = '400 ' + Math.max(Math.round(size.w * 0.030 * dpr), 11) + 'px ' + family;
+    g.fillStyle = '#b9c1d6';
+    var lb = g.measureText(it.line || '').width;
+    g.fillText(it.line || '', cx - lb / 2, imgTop + imgH * 0.70);
+    // подпись под кадром — было → стало с уликой
     if (it.caption) {
       var fsz = size.cap * dpr;
       g.font = '400 ' + fsz + 'px ' + family;
-      g.fillStyle = 'rgba(185,193,214,0.95)';
-      var line = '', y = top + ih + fsz * 1.1;
+      g.fillStyle = 'rgba(65,74,94,0.95)';
+      var line = '', y = imgTop + imgH + fsz * 1.1;
       var words = it.caption.split(' ');
       for (var k = 0; k < words.length; k++) {
         var test = line ? line + ' ' + words[k] : words[k];
@@ -176,7 +203,23 @@
     gl.uniform1i(U.text, 0);
     gl.uniform1i(U.photo, 1);
     gl.uniform4f(U.img, 0, size.top, size.w, size.img);
-    gl.uniform1f(U.radius, 10);
+    gl.uniform1f(U.radius, 14);
+    var pb = getPlasma && getPlasma();
+    if (pb && pb.cv && pb.cv.width) {
+      // буфер движка размером с хост, нарисована только сетка cols×rows — заливаем кроп
+      if (!staging) { staging = document.createElement('canvas'); staging.width = 96; staging.height = 64; sctx = staging.getContext('2d'); }
+      sctx.clearRect(0, 0, 96, 64);
+      sctx.drawImage(pb.cv, 0, 0, pb.cols, pb.rows, 0, 0, 96, 64);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, plasmaTex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, staging);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      plasmaOn = true;
+    } else plasmaOn = false;
     var cy = H * 0.075;
     hovered = -1;
     hits.length = 0;
@@ -191,9 +234,9 @@
       var rv = 1 - Math.pow(1 - t, 3);
       if (rv <= 0) continue;
       gl.uniform1f(U.reveal, rv);
-      gl.uniform1f(U.par, reduced ? 0 : clamp(x / (W * 0.5), -1.4, 1.4) * PARALLAX);
+      gl.uniform1f(U.par, plasmaOn ? 0 : clamp(x / (W * 0.5), -1.4, 1.4) * PARALLAX);
       gl.uniform1f(U.aspect, pictures[i].naturalWidth ? pictures[i].naturalWidth / pictures[i].naturalHeight : RATIO);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, photos[i]);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, plasmaOn ? plasmaTex : photos[i]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[i]);
       gl.uniform2f(U.center, x, cy);
       hits.push({ x: x, i: i });

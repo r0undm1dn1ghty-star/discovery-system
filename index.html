@@ -356,7 +356,7 @@ footer a:hover{text-decoration:underline}
 }
 
 /* ═══ кейсы: ArcGallery — бесконечная WebGL-лента (порт ReactHive, MIT) ═══ */
-#cases{position:relative;padding:clamp(56px,9vh,104px) 0 clamp(44px,7vh,84px);overflow:hidden}
+#cases{position:relative;padding:clamp(110px,16vh,190px) 0 clamp(64px,9vh,120px);overflow:hidden}
 #cases .shead,#cases .arcwrap{position:relative;z-index:2}
 .arcwrap{position:relative;height:clamp(440px,62vh,620px);touch-action:pan-y;overflow:hidden;
  user-select:none;-webkit-user-select:none;cursor:grab}
@@ -1302,14 +1302,14 @@ footer p { margin: 2px 0; }
 </div>
 </div>
 </section>
-<section id="cases" class="zone-dark">
+<section id="cases">
 <div class="wrap">
 <div class="shead">
 <h2>Девять внедрений</h2>
 <p class="s">Лента кейсов: листается скроллом и драгом, на телефоне — свайпом. Каждая карточка — цифра, что стало и чем это проверено.</p>
 </div>
 </div>
-<div id="casesFx" aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0"></div>
+<div id="casesFx" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:480px;height:330px"></div>
 <div class="arcwrap" id="arc">
 <canvas aria-hidden="true"></canvas>
 <ul class="sr-only" id="arc-list"></ul>
@@ -1379,13 +1379,13 @@ footer p { margin: 2px 0; }
 
 <script>
 /* ── DS Plasma, герой-версия: canvas внутри тёмной зоны, синяя дымка (sfer-light-v4, без изменений) ── */
-function dsPlasmaZone(hostId){
+function dsPlasmaZone(hostId,onFrame,opts){
 var host=document.getElementById(hostId);if(!host)return;
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var mqSmall=window.matchMedia('(max-width: 760px)');
 var LITE=mqSmall.matches,STATIC=reduced,FPS=LITE?16:24,DPR_CAP=LITE?1:2,CELL_BASE=LITE?34:26;
 var BRAND=[15,23,48];            // #0f1730 — тон тёмной зоны
-var AMP=26,TONE=[0.85,0.95,1.35],MID_CURVE=0.8,EDGE_MAX=0.55,EDGE_K=0.5; // небо-синяя дымка
+var AMP=(opts&&opts.amp)?opts.amp:26,TONE=[0.85,0.95,1.35],MID_CURVE=0.8,EDGE_MAX=0.55,EDGE_K=0.5; // небо-синяя дымка
 var cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
 cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
 host.appendChild(cv);
@@ -1414,7 +1414,7 @@ var k=1-Math.min(EDGE_MAX,edge*EDGE_K);var s=field[j*cols+i]-sMean;
 if(s>1)s=1;else if(s<-1)s=-1;
 data[p++]=BRAND[0]+AMP*s*TONE[0]*k;data[p++]=BRAND[1]+AMP*s*TONE[1]*k;data[p++]=BRAND[2]+AMP*s*TONE[2]*k;data[p++]=255;}}
 bufCtx.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-ctx.clearRect(0,0,W,H);ctx.drawImage(buf,0,0,cols,rows,0,0,W,H);}
+ctx.clearRect(0,0,W,H);ctx.drawImage(buf,0,0,cols,rows,0,0,W,H);if(onFrame)onFrame(buf,cols,rows);}
 function drawStatic(){t=7.3;drawFrame();}
 var running=false,raf=0,last=0;
 function loop(ts){if(!running)return;if(ts-last>1000/FPS){last=ts;t+=0.012;px+=(tx-px)*0.04;py+=(ty-py)*0.04;drawFrame();}raf=requestAnimationFrame(loop);}
@@ -1427,7 +1427,7 @@ document.addEventListener('visibilitychange',function(){document.hidden?stop():s
 resize();if(STATIC)drawStatic();else start();
 }
 dsPlasmaZone('heroFx');
-dsPlasmaZone('casesFx');
+window.__getArcPlasma=(function(){var b=null;dsPlasmaZone('casesFx',function(x,cols,rows){b={cv:x,cols:cols,rows:rows};},{amp:72});return function(){return b;};})();
 
 /* ── зона «срок»: дымка, движок героя; синхронный init, пауза вне вьюпорта ── */
 (function(){
@@ -1741,15 +1741,15 @@ document.querySelectorAll('.msvg').forEach(function(s){io.observe(s);});
 <script>
 /* данные арки: новейший кейс первым (антихронология) */
 window.ARC_ITEMS=[
- {image:'assets/arc/c1.png',title:'Кадастровый инженер',caption:'Квартал в АРГО собирается 2 минуты вместо 37,5. 291 подпись, площади 23/23 сошлись с выпиской.'},
- {image:'assets/arc/c2.png',title:'Сервисный бизнес',caption:'Смены и деньги — голосом в таблицу. Две сводки в день, журнал операций у клиента на его сервере.'},
- {image:'assets/arc/c3.png',title:'Главбух · 12 компаний',caption:'Сверка по всем компаниям без рук. Обезличивание по 152-ФЗ, регистры по 402-ФЗ, подпись за человеком.'},
- {image:'assets/arc/c4.png',title:'Ювелирный бренд',caption:'Радар ниши: чужие подписки 5–6 000 ₽/мес заменены своим кодом — 150 ₽/мес расходников.'},
- {image:'assets/arc/c5.png',title:'Дизайнер-фрилансер',caption:'Макеты — в рабочей сборке на Unity, без программиста: сцены, скрипты, ассеты.'},
- {image:'assets/arc/c6.png',title:'Продакшн',caption:'2 ч 40 мин сырья → 14 нарезок, 5 отобрано. Лог обработки: сколько файлов, что и почему.'},
- {image:'assets/arc/c7.png',title:'Маркетолог в поиске',caption:'62 вакансии: разбор и отклик под каждую по стеку, а не по заголовку. Оффер получен.'},
- {image:'assets/arc/c8.png',title:'B2B-исследование',caption:'14 источников с датами за один прогон. Границы данных указаны отдельно — без сглаживания.'},
- {image:'assets/arc/c9.png',title:'Открытый инструмент',caption:'Лидген: 0,64 ₽ за прогон, 0,85 ₽ за лид. Замер по 7 прогонам 15–22.10.2026 — открыт.'}
+ {image:'assets/arc/c1.png',title:'Агент-кадастровщик',tag:'КАДАСТР · АРГО',metric:'×19',line:'37,5 мин → 2 мин',caption:'Квартал в АРГО собирается 2 минуты вместо 37,5. 291 подпись, площади 23/23 сошлись с выпиской.'},
+ {image:'assets/arc/c2.png',title:'Агент-табельщик',tag:'СЕРВИС · СМЕНЫ',metric:'24/7',line:'голос в таблицу',caption:'Смены и деньги — голосом в таблицу. Две сводки в день, журнал операций у клиента на его сервере.'},
+ {image:'assets/arc/c3.png',title:'Агент-бухгалтер',tag:'БУХГАЛТЕРИЯ',metric:'12',line:'компаний на одном',caption:'Сверка по всем компаниям без рук. Обезличивание по 152-ФЗ, регистры по 402-ФЗ, подпись за человеком.'},
+ {image:'assets/arc/c4.png',title:'Агент-аналитик',tag:'РАДАР НИШИ',metric:'×40',line:'6 000 → 150 ₽/мес',caption:'Радар ниши: чужие подписки 5–6 000 ₽/мес заменены своим кодом — 150 ₽/мес расходников.'},
+ {image:'assets/arc/c5.png',title:'Агент-сборщик',tag:'КРЕАТИВ · UNITY',metric:'1',line:'сборка без кода',caption:'Макеты — в рабочей сборке на Unity, без программиста: сцены, скрипты, ассеты.'},
+ {image:'assets/arc/c6.png',title:'Агент-монтажёр',tag:'КОНТЕНТ · ВИДЕО',metric:'14',line:'нарезок из 2,5 ч',caption:'2 ч 40 мин сырья → 14 нарезок, 5 отобрано. Лог обработки: сколько файлов, что и почему.'},
+ {image:'assets/arc/c7.png',title:'Агент-откликов',tag:'КАРЬЕРА',metric:'62',line:'вакансий — оффер',caption:'62 вакансии: разбор и отклик под каждую по стеку, а не по заголовку. Оффер получен.'},
+ {image:'assets/arc/c8.png',title:'Агент-исследователь',tag:'B2B · РЫНОК',metric:'14',line:'источников за прогон',caption:'14 источников с датами за один прогон. Границы данных указаны отдельно — без сглаживания.'},
+ {image:'assets/arc/c9.png',title:'Агент-лидген',tag:'ОТКРЫТЫЙ ИНСТРУМЕНТ',metric:'0,64 ₽',line:'за прогон',caption:'0,85 ₽ за лид. Замер по 7 прогонам 15–22.10.2026 — открыт.'}
 ];
 </script>
 <script src="arc-gallery.js"></script>
