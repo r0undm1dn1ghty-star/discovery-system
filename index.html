@@ -72,7 +72,8 @@ h2{color:var(--ink);font-family:var(--disp);font-weight:500;font-size:var(--fs-h
 .js .fx{animation:fxin .5s var(--ease) both}
 .js .static .fx{animation:none !important}
 /* пруф-полоса героя — строка фактов с числами канона */
-.trustline{display:grid;grid-template-columns:1fr;gap:var(--sp-item);border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2);padding:16px 0;margin-top:clamp(28px,4vh,44px);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:var(--ls-caps);color:var(--meta)}
+.trustline{display:grid;grid-template-columns:1fr;gap:var(--sp-item);border-top:1px solid var(--hair2);border-bottom:1px solid var(--hair2);padding:16px 0;margin-top:clamp(28px,4vh,44px);font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:var(--ls-caps);color:var(--meta)}
+
 @media(min-width:760px){.trustline{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-item) 28px}}
 .trustline span{text-wrap:pretty}
 .trustline b{color:var(--accent);font-weight:500}
@@ -354,7 +355,7 @@ footer a:hover{text-decoration:underline}
 
 }
 
-/* ═══ кейсы: слайдер из 8 карточек (канон 25.10) ═══ */
+/* ═══ кейсы: слайдер из 9 карточек (канон 25.10) ═══ */
 .cslider{position:relative;margin-top:clamp(18px,2.4vw,26px)}
 .cviewport{overflow:hidden;padding:2px 0 10px}
 .ctrack{display:flex;gap:16px;will-change:transform;transition:transform .72s cubic-bezier(.22,.61,.36,1)}
@@ -399,6 +400,17 @@ footer a:hover{text-decoration:underline}
 .cs-n{position:absolute;top:20px;right:20px;font:400 14px/1 var(--mono);color:var(--meta)}
 @media(max-width:640px){ .cslide{flex:0 0 min(300px,82vw)} }
 .cs-who{font:400 14px/1.35 var(--mono);color:var(--meta);margin:-2px 0 2px}
+/* ═══ голоса: живые цитаты из переписок (без имён, выдуманных нет) ═══ */
+.voicegrid{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(16px,2.4vw,28px);margin-top:clamp(18px,2.4vw,26px)}
+.voice{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;margin:0}
+.voice q{font:500 clamp(20px,2vw,26px)/1.35 var(--disp);color:var(--ink);letter-spacing:var(--ls-head);quotes:'«' '»'}
+.voice .vs{font:400 14px/1.45 var(--mono);color:var(--meta);margin-top:auto;padding-top:14px;border-top:1px solid var(--hair)}
+.voice .vs b{color:var(--navy);font-weight:500}
+.voicewrap{display:grid;gap:clamp(16px,2.4vw,28px);align-content:stretch}
+.vchip{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:baseline}
+.vchip b{font:500 24px/1.1 var(--mono);color:var(--navy);letter-spacing:var(--ls-head)}
+.vchip span{font-size:15px;line-height:1.5;color:var(--body)}
+@media(max-width:760px){.voicegrid{grid-template-columns:1fr}}
 .tg-chip{align-self:center;margin:8px auto 2px;padding:8px 12px;border-radius:11px;background:rgba(143,168,255,.14);border:1px solid rgba(143,168,255,.32);font:500 14px/1.2 var(--sans);color:#cfe0ff;text-align:center}
 .tg-kb button:disabled{opacity:.55;cursor:default}
 
@@ -1320,7 +1332,7 @@ footer p { margin: 2px 0; }
     <figure class="who-quote">Внедряю ИИ-агента быстро, точно под сценарий, с гарантией владения сборки клиентом.</figure>
         <ol class="who-facts">
           <li><span class="n">1</span><span class="tx">3 года опыта продакт-менеджером в цифровых продуктах — исследования рынков, разработка приложений, автоматизация бизнес-процессов.</span></li>
-          <li><span class="n">2</span><span class="tx">8 внедрений ИИ-агентов самозанятым и малому бизнесу — от агента по заявкам до ассистента по сменам. <a href="#cases">смотреть ↓</a></span></li>
+          <li><span class="n">2</span><span class="tx">9 внедрений ИИ-агентов самозанятым и малому бизнесу — от агента по заявкам до ассистента по сменам. <a href="#cases">смотреть ↓</a></span></li>
           <li><span class="n">3</span><span class="tx">7 навыков для ИИ-агентов сделал открытыми для всех — <a href="https://github.com/r0undm1dn1ghty-star" target="_blank" rel="noopener">GitHub</a>.</span></li>
           <li><span class="n">4</span><span class="tx">Раз в 2–4 дня публикую разборы рынка ИИ-агентов — публично.</span></li>
         </ol>
@@ -1334,14 +1346,14 @@ footer p { margin: 2px 0; }
 <section id="cases">
 <div class="wrap">
 <div class="shead">
-<h2>Восемь внедрений</h2>
+<h2>Девять внедрений</h2>
 <p class="s">Каждая карточка — цифра, что стало и чем это проверено. Цена для нового клиента — в прайсе.</p>
 </div>
 <div class="cslider">
   <div class="cviewport" id="cviewport"><div class="ctrack" id="ctrack">
 <article class="cslide" data-i="0">
   <span class="cs-m">24/7</span>
-  <p class="cs-who">Николай · учёт смен и смет · услуги</p>
+  <p class="cs-who">сервисный бизнес · учёт смен и смет · услуги</p>
   <p class="cs-what"><b>Было:</b> смены и сметы в тетради и Excel. <b>Стало:</b> голос в таблицу, две сводки в день, круглосуточно.</p>
   <p class="cs-proof"><span>чем проверено</span>Журнал операций у клиента на его сервере — видно каждую строку.</p>
   <span class="cs-n">01</span>
@@ -1395,12 +1407,37 @@ footer p { margin: 2px 0; }
   <p class="cs-proof"><span>чем проверено</span>Замер по 7 прогонам 15–22.10.2026: 38 ₽ за 60 прогонов, ~45 лидов/мес.</p>
   <span class="cs-n">08</span>
 </article>
+<article class="cslide" data-i="8">
+  <span class="cs-m">×19</span>
+  <p class="cs-who">кадастровый инженер · АРГО Чертёж · услуги</p>
+  <p class="cs-what"><b>Было:</b> квартал — 37,5 минуты разметки руками.<br><b>Стало:</b> 2 минуты — файл собирается из выписки, в 19 раз быстрее.</p>
+  <p class="cs-proof"><span>чем проверено</span>Замер при проверке на живом квартале: 33 объекта, 291 подпись без ручного ввода, площади 23/23 сошлись с выпиской.</p>
+  <span class="cs-n">09</span>
+</article>
 </div>
 </div></div>
   <button class="cbtn prev" type="button" aria-label="Предыдущий">←</button>
   <button class="cbtn next" type="button" aria-label="Следующий">→</button>
 </div>
 <div class="cprog"><i id="cprogbar"></i></div>
+</div>
+</section>
+<section id="voices">
+<div class="wrap">
+<div class="shead">
+<h2>Голоса из переписок</h2>
+<p class="s">Реальные сообщения клиентов о своих внедрениях. Без ретуши и без имён.</p>
+</div>
+<div class="voicegrid">
+<figure class="voice">
+<q>Реестр и наименование показывает точно как в моём эталоне</q>
+<figcaption class="vs">кадастровый инженер · <b>АРГО Чертёж</b> · кейс 09</figcaption>
+</figure>
+<div class="voicewrap">
+<div class="vchip"><b>9 из 9</b><span>внедрений — платные, за каждое платили. Ни одна сборка не сделана «для витрины».</span></div>
+<div class="vchip"><b>45</b><span>атак красной команды на ночного агента — журнал прогонов открыт: что ломали, что нашлось, что починено.</span></div>
+</div>
+</div>
 </div>
 </section>
 <section id="doors">
@@ -1621,14 +1658,16 @@ function apply(k){
   btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-seg')===k?'true':'false');});
 }
 var saved=null;
-try{saved=sessionStorage.getItem('ds_persona');}catch(e){}
+try{saved=sessionStorage.getItem('ds_persona');}
+catch(e){if(window.console&&console.warn)console.warn('persona: sessionStorage недоступен — выбор сегмента не сохранится');}
 if(!P[saved])saved='solo';
 apply(saved);
 btns.forEach(function(b){
   b.addEventListener('click',function(){
     var k=b.getAttribute('data-seg');
     apply(k);
-    try{sessionStorage.setItem('ds_persona',k);}catch(e){}
+    try{sessionStorage.setItem('ds_persona',k);}
+    catch(e){if(window.console&&console.warn)console.warn('persona: sessionStorage недоступен — выбор сегмента не сохранится');}
   });
 });
 })();
@@ -1824,7 +1863,7 @@ document.querySelectorAll('.msvg').forEach(function(s){io.observe(s);});
 </script>
 
 <script>
-/* слайдер кейсов: 8 карточек, сдвиг трансформом, автопрокрутка до первого касания */
+/* слайдер кейсов: 9 карточек, сдвиг трансформом, автопрокрутка до первого касания */
 (function(){
   var vp=document.getElementById('cviewport'), track=document.getElementById('ctrack');
   if(!vp||!track) return;
@@ -1871,7 +1910,7 @@ document.querySelectorAll('.msvg').forEach(function(s){io.observe(s);});
 <script>
 /* цели объектов проверки блока «кто делает» → 113187640 */
 (function(){
-function goal(n){try{if(typeof window.ym==='function'&&window.__ymId)window.ym(window.__ymId,'reachGoal',n);window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:n});}catch(e){}}
+function goal(n){try{if(typeof window.ym==='function'&&window.__ymId)window.ym(window.__ymId,'reachGoal',n);window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:n});}catch(e){if(window.console&&console.warn)console.warn('Метрика '+(n||'')+' не отправлена: счётчик недоступен');}}
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('.who-facts a');
   if(!a)return;
