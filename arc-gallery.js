@@ -89,14 +89,14 @@
     var g = c.getContext('2d');
     var nm = size.name * dpr;
     g.font = '500 ' + nm + 'px ' + family;
-    g.fillStyle = '#1b2a6b';
+    g.fillStyle = '#8fa8ff';
     g.textBaseline = 'top';
     g.fillText(it.title, 0, 0);
     var top = size.top * dpr, ih = size.img * dpr;
     if (it.caption) {
       var fsz = size.cap * dpr;
       g.font = '400 ' + fsz + 'px ' + family;
-      g.fillStyle = 'rgba(65,74,94,0.9)';
+      g.fillStyle = 'rgba(185,193,214,0.95)';
       var line = '', y = top + ih + fsz * 1.1;
       var words = it.caption.split(' ');
       for (var k = 0; k < words.length; k++) {
@@ -296,9 +296,10 @@
   }
   function onWheel(e) {
     if (reduced) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) return; // вертикальный скролл — странице
     e.preventDefault();
     var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
-    var d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+    var d = e.deltaX * unit;
     drag.vel = 0;
     drag.off += (d / Math.max(1, size.w + gap)) * 0.9;
     wake();
