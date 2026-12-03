@@ -90,18 +90,18 @@
     g.textBaseline = 'top';
     // заголовок над кадром — кто получит агента
     var nm = size.name * dpr;
-    g.font = '500 ' + nm + 'px ' + family;
+    g.font = '600 ' + nm + 'px ' + family;
     g.fillStyle = '#1b2a6b';
     g.fillText(it.title, 0, 0);
     var imgTop = Math.round(size.top * dpr), imgH = Math.round(size.img * dpr), cx = cw / 2;
     // внутри кадра: адресат (тег)
-    g.font = '500 ' + Math.max(Math.round(size.w * 0.030 * dpr), 11) + 'px ' + family;
+    g.font = '600 ' + Math.max(Math.round(size.w * 0.038 * dpr), 12) + 'px ' + family;
     g.fillStyle = '#8fa8ff';
     var tw = g.measureText(it.tag || '').width;
     g.fillText(it.tag || '', cx - tw / 2, imgTop + imgH * 0.13);
     // метрика белым
-    var mf = Math.max(Math.round(size.w * 0.135 * dpr), 26);
-    g.font = '500 ' + mf + 'px ' + family;
+    var mf = Math.max(Math.round(size.w * 0.155 * dpr), 28);
+    g.font = '600 ' + mf + 'px ' + family;
     g.fillStyle = '#eef2fb';
     var mb = g.measureText(it.metric || '').width;
     g.fillText(it.metric || '', cx - mb / 2, imgTop + imgH * 0.24);
@@ -111,14 +111,14 @@
     g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.62); g.lineTo(cx + hw / 2, imgTop + imgH * 0.62); g.stroke();
     g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.88); g.lineTo(cx + hw / 2, imgTop + imgH * 0.88); g.stroke();
     // строка эффекта
-    g.font = '400 ' + Math.max(Math.round(size.w * 0.030 * dpr), 11) + 'px ' + family;
+    g.font = '500 ' + Math.max(Math.round(size.w * 0.038 * dpr), 12) + 'px ' + family;
     g.fillStyle = '#b9c1d6';
     var lb = g.measureText(it.line || '').width;
     g.fillText(it.line || '', cx - lb / 2, imgTop + imgH * 0.70);
     // подпись под кадром — было → стало с уликой
     if (it.caption) {
       var fsz = size.cap * dpr;
-      g.font = '400 ' + fsz + 'px ' + family;
+      g.font = '500 ' + fsz + 'px ' + family;
       g.fillStyle = 'rgba(65,74,94,0.95)';
       var line = '', y = imgTop + imgH + fsz * 1.1;
       var words = it.caption.split(' ');
@@ -145,13 +145,13 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     var phone = W < 640;
     var upright = !phone && W < 1024 && H > W;
-    var w = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 600, (H * 0.72) / (0.044 * 1.6 + 1 / RATIO + 0.033 * 5.15));
-    var name = Math.max(w * 0.044, 15);
-    var cap = Math.max(w * 0.033, 13);
+    var w = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 600, (H * 0.72) / (0.056 * 1.6 + 1 / RATIO + 0.042 * 5.15));
+    var name = Math.max(w * 0.056, 17);
+    var cap = Math.max(w * 0.042, 15);
     var wrap = phone ? w * 0.92 : w * 0.66;
     var top = name * 1.6;
     var img = w / RATIO;
-    size = { w: w, h: top + img + cap * (1.1 + 1.35 * 3), img: img, top: top, name: name, cap: cap, wrap: wrap };
+    size = { w: w, h: top + img + cap * (1.1 + 1.35 * 4), img: img, top: top, name: name, cap: cap, wrap: wrap };
     gap = phone ? 14 : upright ? 18 : 22;
     paintAll();
   }
@@ -208,6 +208,7 @@
     var reach = Math.ceil((W / 2 + size.w) / stepPx) + 1;
     for (var k = base - reach; k <= base + reach; k++) {
       var i = ((k % n) + n) % n;
+      if (!pictures[i].complete || !pictures[i].naturalWidth) continue; // фото ещё не загружено — кадр не рисуется (иначе чёрный край)
       var x = (k - pos.x) * stepPx;
       if (Math.abs(x) > W / 2 + size.w) continue;
       var t = clamp((since - 0.15 - ((x + W / 2) / W) * 0.45) / 1.1);
