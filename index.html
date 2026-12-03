@@ -66,9 +66,9 @@ h2{color:var(--ink);font-family:var(--disp);font-weight:500;font-size:var(--fs-h
 .btn-g{border-color:var(--hair);color:var(--navy);background:transparent}
 .btn-g:hover{border-color:var(--navy)}
 .btn-p:hover{background:var(--btn-h)}
-.btn-fx{position:relative;overflow:hidden;background:#0f1730;border-color:rgba(143,168,255,.35)}
+.btn-fx{position:relative;overflow:hidden;background:linear-gradient(180deg,#16224a 0%,#0f1730 100%);border-color:rgba(143,168,255,.35)}
 .btn-fx>span{position:relative;z-index:1}
-.btn-fx:hover{background:#0f1730;border-color:rgba(143,168,255,.65)}
+.btn-fx:hover{background:linear-gradient(180deg,#1a2750 0%,#111a38 100%);border-color:rgba(143,168,255,.65)}
 .zone-dark .btn-g{border-color:rgba(255,255,255,.22);color:#eef2fb}
 .zone-dark .btn-g:hover{border-color:rgba(143,168,255,.55);color:var(--ds-peri)}
 @keyframes fxin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -716,7 +716,7 @@ footer p { margin: 2px 0; }
 <h1 class="fx">Агент, которого<br><em>нельзя заблокировать</em></h1>
 <p class="lede fx"><b>Нельзя заблокировать</b> — он живёт не в чужом аккаунте. <b>Внедрён — по чётким критериям приёмки</b>, а не по «вроде работает». <b>Не придётся менять через неделю</b> — всё у тебя: железо, ключи, данные.</p>
 <div class="cta fx">
-<a class="btn btn-p btn-fx" href="calculator.html"><span id="calcFx" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></span><span>Посчитать свою рутину</span></a>
+<a class="btn btn-p btn-fx" href="calculator.html"><span>Посчитать свою рутину</span></a>
 <a class="btn btn-g" href="https://t.me/victorpinksight?text=%D0%92%D0%B8%D0%BA%D1%82%D0%BE%D1%80%2C%20%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%94%D0%B0%D0%B2%D0%B0%D0%B9%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%81%D1%83%D0%B5%D0%BC%20%D0%BA%D1%80%D0%B8%D1%82%D0%B5%D1%80%D0%B8%D0%B8%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC%D0%BA%D0%B8%20%D0%B4%D0%BE%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%B0.">Согласовать критерии</a>
 </div>
 <p class="price-anchor fx">Внедрение — <b>от 40 000 ₽</b> · калькулятор считает твоё владение в рублях</p>
@@ -1429,7 +1429,6 @@ document.addEventListener('visibilitychange',function(){document.hidden?stop():s
 resize();if(STATIC)drawStatic();else start();
 }
 dsPlasmaZone('heroFx');
-dsPlasmaZone('calcFx');
 
 /* ── зона «срок»: дымка, движок героя; синхронный init, пауза вне вьюпорта ── */
 (function(){
