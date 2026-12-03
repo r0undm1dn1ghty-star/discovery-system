@@ -63,10 +63,6 @@
   });
   var textures = items.map(function () { return gl.createTexture(); });
   var photos = items.map(function () { return gl.createTexture(); });
-  var plasmaTex = gl.createTexture();
-  var getPlasma = window.__getArcPlasma || null;
-  var plasmaOn = false;
-  var staging = null, sctx = null;
   function upload(i) {
     var img = pictures[i];
     if (!img.complete || !img.naturalWidth) return;
@@ -204,22 +200,6 @@
     gl.uniform1i(U.photo, 1);
     gl.uniform4f(U.img, 0, size.top, size.w, size.img);
     gl.uniform1f(U.radius, 14);
-    var pb = getPlasma && getPlasma();
-    if (pb && pb.cv && pb.cv.width) {
-      // буфер движка размером с хост, нарисована только сетка cols×rows — заливаем кроп
-      if (!staging) { staging = document.createElement('canvas'); staging.width = 96; staging.height = 64; sctx = staging.getContext('2d'); }
-      sctx.clearRect(0, 0, 96, 64);
-      sctx.drawImage(pb.cv, 0, 0, pb.cols, pb.rows, 0, 0, 96, 64);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, plasmaTex);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, staging);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      plasmaOn = true;
-    } else plasmaOn = false;
     var cy = H * 0.075;
     hovered = -1;
     hits.length = 0;
@@ -234,9 +214,9 @@
       var rv = 1 - Math.pow(1 - t, 3);
       if (rv <= 0) continue;
       gl.uniform1f(U.reveal, rv);
-      gl.uniform1f(U.par, plasmaOn ? 0 : clamp(x / (W * 0.5), -1.4, 1.4) * PARALLAX);
+      gl.uniform1f(U.par, clamp(x / (W * 0.5), -1.4, 1.4) * PARALLAX);
       gl.uniform1f(U.aspect, pictures[i].naturalWidth ? pictures[i].naturalWidth / pictures[i].naturalHeight : RATIO);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, plasmaOn ? plasmaTex : photos[i]);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, photos[i]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[i]);
       gl.uniform2f(U.center, x, cy);
       hits.push({ x: x, i: i });
