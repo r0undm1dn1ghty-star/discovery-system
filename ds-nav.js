@@ -28,7 +28,6 @@
     { key: 'system',   href: 'system.html',   label: 'Система' },
     { key: 'prices',   href: 'service.html',  label: 'Ясность' },
     { key: 'market',   href: 'market.html',   label: 'Рынок ИИ' },
-    { key: 'channel',  href: 'channel.html',  label: 'Канал' }
   ];
   /* короткая подпись на узких экранах: полная не влезала в 390px и кнопка уезжала за край */
   var CTA = { key: 'calc', href: 'calculator.html',
@@ -40,7 +39,6 @@
     'system.html': 'system',
     'proof.html': 'system',
     'market.html': 'market',
-    'channel.html': 'channel',
     'service.html': 'prices',
     'calculator.html': 'calc',
     // подстраницы прилипают к своему разделу
