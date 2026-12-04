@@ -454,23 +454,7 @@ h1 .hl{color:var(--acc)}
 /* позиционирование DS: не ценовая конкуренция этажам */
 .dspos{max-width:72ch;color:var(--ds-peri);font:500 15.5px/1.5 var(--sans);margin:0 0 26px;border-left:2px solid rgba(143,168,255,.5);padding-left:16px}
 
-/* ── канал в рынке (перенос из channel.html 04.12): ×350 светлая зона + .chz тёмная ── */
-.scale{max-width:760px;margin:8px auto 0}
-.scale-rule{position:relative;height:1px;margin:36px 0 0;background:linear-gradient(90deg,rgba(62,77,143,.8),rgba(62,77,143,.18))}
-.scale-rule i{position:absolute;top:-4px;width:9px;height:9px;border-radius:50%;background:#7f93d8}
-.scale-rule i:nth-of-type(1){left:0}
-.scale-rule i:nth-of-type(2){right:0;background:rgba(62,77,143,.45)}
-.scale-rule b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 clamp(24px,3vw,32px)/1 var(--disp);letter-spacing:var(--ls-head);color:#3e4d8f;background:var(--bg);padding:0 14px}
-.scale-rule em{position:absolute;left:50%;transform:translateX(-50%);top:-36px;font:500 11px/1.4 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ds-grey);font-style:normal;white-space:nowrap}
-.scale-ends{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;text-align:left}
-.scale-ends div:last-child{text-align:right}
-.scale-ends b{display:block;font:500 clamp(30px,4.4vw,46px)/1 var(--disp);letter-spacing:var(--ls-head);color:var(--ink)}
-.scale-ends span{display:block;margin-top:8px;font-size:14px;color:var(--ds-grey)}
-.scale-close{max-width:760px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--hair);text-align:center}
-.scale-close span{display:block;font:500 12.5px/1.4 var(--mono);letter-spacing:var(--ls-caps);text-transform:uppercase;color:var(--ds-grey)}
-.scale-close b{display:block;margin:10px 0 8px;font:500 clamp(17px,2vw,21px)/1.35 var(--disp);color:var(--ink);letter-spacing:var(--ls-head)}
-.scale-close b span{display:inline}
-@media(max-width:540px){.scale-ends{grid-template-columns:1fr}.scale-ends div:last-child{text-align:left}}
+/* ── канал в рынке (перенос из channel.html 04.12): .chz тёмная зона ── */
 .chz{--c-ink:#eef2fb;--c-body:#c3cbdd;--c-meta:#8a94ad;--c-hair:rgba(255,255,255,.12);--c-acc:var(--ds-peri)}
 .chz .lead{color:#b9c1d6}
 .msg{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:28px 0;border-top:1px solid var(--c-hair);text-decoration:none;transition:border-color .2s ease}
@@ -568,21 +552,6 @@ h1 .hl{color:var(--acc)}
   <div class="bill-cell bill-cell--cat"><div class="bill-num bill-num--cat">×2<small>минимальная переплата российской платформы</small></div></div>
   <div class="bill-mid"><div class="bill-x">—</div><div class="bill-xcap">за один и тот же объём токенов</div></div>
   <div class="bill-cell bill-cell--rf"><div class="bill-num bill-num--rf">×153<small>худший случай — на кэше: Яндекс, DeepSeek</small></div></div>
-</div>
-</section>
-
-<section class="sec" id="why350"><div class="sh"><h2>Одну и ту же установку продают за 999 ₽ и за 350 000 ₽</h2><span class="tag">×350 · разница в проверке</span></div>
-<p class="lead">Работа одна. Разница в том, что проверить её до оплаты нечем: ни цену, ни результат.</p>
-<div class="scale">
-  <div class="scale-rule" aria-hidden="true"><i></i><i></i><b>×350</b><em>одна и та же работа</em></div>
-  <div class="scale-ends">
-    <div><b>999 ₽</b><span>шаблон с Авито</span></div>
-    <div><b>350 000 ₽</b><span>внедрение под процесс</span></div>
-  </div>
-  <div class="scale-close">
-    <span>сигнал закрывает это до оплаты</span>
-    <b>сколько стоит работа · где она ломается<span style="white-space:nowrap"> · как проверить до оплаты</span></b>
-  </div>
 </div>
 </section>
 
