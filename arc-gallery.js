@@ -79,6 +79,7 @@
   var W = 0, H = 0, dpr = 1;
   var size = { w: 0, h: 0, img: 0, top: 0, name: 0, cap: 0, wrap: 0 };
   var gap = 0;
+  var mctx = null;
 
   function paint(i) {
     var it = items[i];
@@ -88,16 +89,19 @@
     c.width = cw; c.height = ch;
     var g = c.getContext('2d');
     g.textBaseline = 'top';
-    // заголовок над кадром — кто получит агента
+    // заголовок над кадром — кто получит агента; не вылезает за карточку
     var nm = size.name * dpr;
     g.font = '600 ' + nm + 'px ' + family;
+    if (it.title && g.measureText(it.title).width > cw) g.font = '600 ' + Math.max(14, Math.floor(nm * cw / g.measureText(it.title).width)) + 'px ' + family;
     g.fillStyle = '#1b2a6b';
     g.fillText(it.title, 0, 0);
-    var imgTop = Math.round(size.top * dpr), imgH = Math.round(size.img * dpr), cx = cw / 2;
-    // внутри кадра: адресат (тег)
-    g.font = '600 ' + Math.max(Math.round(size.w * 0.038 * dpr), 12) + 'px ' + family;
-    g.fillStyle = '#8fa8ff';
+    var imgTop = Math.round(size.top * dpr), imgH = Math.round(size.img * dpr), cx = cw / 2, hw = cw * 0.5;
+    // внутри кадра: адресат (тег) — не шире hair-линии
+    var tpx = Math.max(Math.round(size.w * 0.038 * dpr), 12);
+    g.font = '600 ' + tpx + 'px ' + family;
     var tw = g.measureText(it.tag || '').width;
+    if (tw > hw) { g.font = '600 ' + Math.max(11, Math.floor(tpx * hw / tw)) + 'px ' + family; tw = g.measureText(it.tag || '').width; }
+    g.fillStyle = '#8fa8ff';
     g.fillText(it.tag || '', cx - tw / 2, imgTop + imgH * 0.13);
     // метрика белым
     var mf = Math.max(Math.round(size.w * 0.155 * dpr), 28);
@@ -107,13 +111,13 @@
     g.fillText(it.metric || '', cx - mb / 2, imgTop + imgH * 0.24);
     // hair-линии
     g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1;
-    var hw = cw * 0.5;
     g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.62); g.lineTo(cx + hw / 2, imgTop + imgH * 0.62); g.stroke();
     g.beginPath(); g.moveTo(cx - hw / 2, imgTop + imgH * 0.88); g.lineTo(cx + hw / 2, imgTop + imgH * 0.88); g.stroke();
-    // строка эффекта
+    // строка эффекта — не шире hair-линий
     g.font = '500 ' + Math.max(Math.round(size.w * 0.038 * dpr), 12) + 'px ' + family;
-    g.fillStyle = '#b9c1d6';
     var lb = g.measureText(it.line || '').width;
+    if (lb > hw) { var lpx = Math.max(11, Math.floor(Math.round(size.w * 0.038 * dpr) * hw / lb)); g.font = '500 ' + lpx + 'px ' + family; lb = g.measureText(it.line || '').width; }
+    g.fillStyle = '#b9c1d6';
     g.fillText(it.line || '', cx - lb / 2, imgTop + imgH * 0.70);
     // подпись под кадром — было → стало с уликой
     if (it.caption) {
@@ -145,13 +149,28 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     var phone = W < 640;
     var upright = !phone && W < 1024 && H > W;
-    var w = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 600, (H * 0.72) / (0.056 * 1.6 + 1 / RATIO + 0.042 * 5.15));
+    /* бюджет строк подписи — из данных: wrap и кегль растут пропорционально w,
+       поэтому замер на эталонном кегле инвариантен к ширине карточки. Минимум 4 — канон */
+    var wrapK = phone ? 0.92 : 0.66;
+    if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+    mctx.font = '500 19px ' + family;
+    var maxLines = 4;
+    items.forEach(function (it) {
+      if (!it.caption) return;
+      var n = 1, cur = '', words = it.caption.split(' ');
+      for (var k = 0; k < words.length; k++) {
+        var t = cur ? cur + ' ' + words[k] : words[k];
+        if (mctx.measureText(t).width > 454 * wrapK && cur) { n++; cur = words[k]; } else cur = t;
+      }
+      if (n > maxLines) maxLines = n;
+    });
+    var w = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 600, (H * 0.72) / (0.056 * 1.6 + 1 / RATIO + 0.042 * (1.1 + 1.35 * maxLines)));
     var name = Math.max(w * 0.056, 17);
     var cap = Math.max(w * 0.042, 15);
-    var wrap = phone ? w * 0.92 : w * 0.66;
+    var wrap = w * wrapK;
     var top = name * 1.6;
     var img = w / RATIO;
-    size = { w: w, h: top + img + cap * (1.1 + 1.35 * 4), img: img, top: top, name: name, cap: cap, wrap: wrap };
+    size = { w: w, h: top + img + cap * (1.1 + 1.35 * maxLines), img: img, top: top, name: name, cap: cap, wrap: wrap };
     gap = phone ? 14 : upright ? 18 : 22;
     paintAll();
   }
@@ -254,7 +273,7 @@
   }
   pictures.forEach(function (img, i) { img.addEventListener('load', function () { upload(i); wake(); }); });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { paintAll(); boot(); });
+    document.fonts.ready.then(function () { layout(); boot(); });
   }
   setTimeout(boot, 1800); // страховка: если шрифты зависли — стартуем тем, что есть
   born = Infinity;
