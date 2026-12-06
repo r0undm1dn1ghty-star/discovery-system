@@ -840,6 +840,7 @@ footer p { margin: 2px 0; }
         </div>
       </div>
       <div class="hero-compare" id="heroCompare" style="display:none"></div>
+      <div id="benefitBox" style="display:none"></div>
       <details class="bill" id="billBox" style="display:none"><summary>Счёт за месяц, постатейно: <span id="billSum"></span></summary><ul id="billList"></ul><p class="bill-note">Цены — рыночные по РФ-каналам с картой, замер 04–05.11.2026 (НДС включён). Считаем по официальному прайсу РФ-провайдера (GigaChat async, карта, договор). Без наценок посредников и без выдуманных строк — в счёте только то, что реально платится.</p></details>
       <div class="scen-box" id="scenBox" style="display:none"></div>
       <div id="detailBox" style="display:none">
@@ -1735,6 +1736,14 @@ function estimate(){
     items.push({k:'Электричество и диск',v:400,note:'свой ПК/GPU 24/7 — считаем честно, а не «бесплатно»'});
   }
   if(connBill)items.push({k:'Подключения',v:connBill,note:conns.map(c=>(CONNS.find(x=>x.id===c)||{}).label).filter(Boolean).join(', ')});
+  /* Поддержка (владелец процесса «никто» = обслуживаем мы). Со своим человеком —
+     строка-альтернатива: дешевле, но риск на нём. Только в pain-режиме:
+     старая воронка без вопроса не должна получить строку молча. */
+  if(procOwner==='none'&&pickedPains.length){
+    const sup=supportCost();
+    items.push({k:'Поддержка — '+(supportTier==='office'?'продуктовый офис':'базовая')+' (мы)',v:sup,
+      note:supportTier==='office'?'продуктовый офис 60 000 ₽/мес (прайс 20.11.2026)':'личное сопровождение 20 000 ₽ / бизнес 40 000 ₽ по форме (прайс 20.11.2026) · свой человек: −'+sup.toLocaleString('ru-RU')+' ₽/мес, риск на нём'});
+  }
   const billTotal=items.reduce((a,b)=>a+b.v,0);
   const hosting=billTotal-modelBill-connBill;
   let handsHours=gs.reduce((s,g)=>s+g.econ,0); /* задачи выведены из целей — их часы уже внутри g.econ */
@@ -1973,13 +1982,23 @@ function painBenefits(agentShare){
   return res;
 }
 let role=null, goalsExpanded=false, modelClass=null, loadTarget=null, pickedRoles=[];
+/* Владелец процесса (вопрос воронки, решение 06.12): none = обслуживаем мы → строка
+   поддержки в счёте. Цены — КАНОН-цены-2026-11-20: базовая «личное сопровождение»
+   20 000 ₽/мес (fiz/samozan), «сопровождение бизнеса» 40 000 ₽/мес (ip/ooo),
+   «продуктовый офис» 60 000 ₽/мес — опция всегда. */
+let procOwner='none', supportTier='base';
+const SUPPORT_PRICE={base:{fiz:20000,samozan:20000,ip:40000,ooo:40000},office:60000};
+function supportCost(){ return supportTier==='office'?SUPPORT_PRICE.office:(SUPPORT_PRICE.base[taxForm]||40000); }
+function setProcOwner(v){ procOwner=v; renderPainCfg(); if(estimate())calculate(); }
+function setSupportTier(v){ supportTier=v; renderPainCfg(); if(estimate())calculate(); }
 function renderRoleOpts(){
   const el=document.getElementById('roleOpts'); if(!el)return;
-  el.innerHTML=ROLE_ORDER.map(k=>{const r=ROLES[k];
-    const on=pickedRoles.includes(k);
+  /* pain-first: шаг 1 — боли (процессы), не роли. Механизм мультивыбора тот же. */
+  el.innerHTML=PAIN_ORDER.map(k=>{const r=PAINS[k];
+    const on=pickedPains.includes(k);
     return '<button type="button" class="auto-card multi '+(on?'on':'')+'" onclick="setRole(\''+k+'\')" aria-pressed="'+on+'"><span class="ac-box" aria-hidden="true"></span><span class="ac-t">'+r.t+'</span><span class="ac-d">'+r.d+'</span></button>';
   }).join('');
-  const nb=document.getElementById('next1'); if(nb)nb.disabled=!pickedRoles.length;
+  const nb=document.getElementById('next1'); if(nb)nb.disabled=!pickedPains.length;
   a11y();
 }
 function showAllGoals(){ goalsExpanded=true; renderCards(); }
@@ -1996,31 +2015,61 @@ function setModelClass(c){
   updateLive(); if(typeof calculate==='function')calculate();
 }
 function setRole(k){
-  if(!ROLES[k])return;
-  const i=pickedRoles.indexOf(k);
-  if(i>=0)pickedRoles.splice(i,1); else pickedRoles.push(k);
+  if(!PAINS[k])return;
+  const i=pickedPains.indexOf(k);
+  if(i>=0)pickedPains.splice(i,1); else {pickedPains.push(k); painInit(k);}
   goalsExpanded=false;
-  /* рутина = объединение всех выбранных сценариев, без дублей */
-  const set=[];
-  pickedRoles.forEach(r=>{(ROLES[r].goals||[]).forEach(g=>{ if(!set.includes(g))set.push(g); });});
-  goals=set; goal=goals[0]||null; tasks=deriveTasks();
-  role=pickedRoles[0]||null;
-  renderRoleOpts(); renderCards(); updateGoalMeta(); updateLive(); wizButtons();
-  const R=ROLES[pickedRoles[pickedRoles.length-1]||k];
+  /* рутина = объединение goals выбранных болей, без дублей */
+  goals=goalsFromPains(); goal=goals[0]||null; tasks=deriveTasks();
+  role=pickedPains[0]||null;
+  renderRoleOpts(); renderPainCfg(); updateLive(); wizButtons();
+  const R=PAINS[pickedPains[pickedPains.length-1]||k];
   const hl=document.getElementById('heroLead');
-  if(hl)hl.textContent=pickedRoles.length>1
-      ? pickedRoles.map(r=>ROLES[r].t.toLowerCase()).join(' + ')+': считаем вместе, одним агентом'
+  if(hl)hl.textContent=pickedPains.length>1
+      ? pickedPains.map(r=>PAINS[r].t.toLowerCase()).join(' + ')+': считаем вместе, одним агентом'
       : R.lead;
   const s1=document.getElementById('ws1sub');
-  if(s1)s1.textContent=pickedRoles.length>1
-      ? 'Отмечено сценариев: '+pickedRoles.length+'. Рутина сложена, агент один — часы и токены суммируются.'
-      : R.sub;
+  if(s1)s1.textContent=pickedPains.length>1
+      ? 'Отмечено болей: '+pickedPains.length+'. Агент один — часы и токены суммируются, выгоды складываются.'
+      : 'Отмечено. Дальше по каждой боли — кто сейчас делает и почём, и объём.';
   if(estimate())calculate();
+}
+/* Шаг 2: по каждой боли — кто сейчас делает и почём + объём в единицах боли.
+   Владелец процесса — общий вопрос внизу (решение 06.12). */
+function renderPainCfg(){
+  const el=document.getElementById('goalOpts'); if(!el)return;
+  if(!pickedPains.length){el.innerHTML='';return;}
+  el.innerHTML=pickedPains.map(id=>{
+    const P=PAINS[id],s=painState[id]; if(!s)return '';
+    const sols=P.curSol.map(c=>'<button type="button" class="opt '+(s.sol===c.id?'on':'')+'" onclick="painSet(\''+id+'\',{sol:\''+c.id+'\'})">'+c.label+(c.base?'<em>~'+c.base.toLocaleString('ru-RU')+' ₽/мес</em>':'')+'</button>').join('');
+    const vols=P.volSteps.map(v=>'<button type="button" class="opt '+(s.vol===v.id?'on':'')+'" onclick="painSet(\''+id+'\',{vol:\''+v.id+'\'})">'+v.label+'</button>').join('');
+    const sol=P.curSol.find(x=>x.id===s.sol);
+    let extra='';
+    if(sol&&sol.hourLens)extra='<p class="wz-note">Выгода посчитается по часам и ставке — ползунок ставки на финале.</p>';
+    if(sol&&sol.salaryInput)extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽ — правь ползунком. Дефолт: рекрутёр 80–120 тыс. ₽ (hh СПб, 27.11.2026).\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽ — правь ползунком. Дефолт: рекрутёр 80–120 тыс. ₽ (hh СПб, 27.11.2026).</p>';
+    if(sol&&(sol.id==='none')&&(id==='lead'||id==='rec'||id==='retn'))extra='<div class="wz-l" style="margin-top:8px">Средний чек клиента <small>допущение 3 000 ₽ — поправь</small></div><input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>'+(id==='retn'?'<p class="wz-note">Подключение базы — отдельное соглашение + NDA; пилот начинается с обращений.</p>':'');
+    const cur=P.curSol.find(x=>x.id===s.sol);
+    return '<div class="wz-group pain-cfg" data-pain="'+id+'"><div class="wz-l">'+P.t+'<small>'+P.d+'</small></div>'
+      +'<div class="opts big">'+sols+'</div>'
+      +(cur&&cur.note?'<p class="wz-note">'+cur.note+'</p>':'')
+      +'<div class="wz-l" style="margin-top:8px">Объём</div><div class="opts">'+vols+'</div>'+extra+'</div>';
+  }).join('')
+  +'<div class="wz-group"><div class="wz-l">Кто будет за агентом следить <small>главный риск владения — проговорить его сейчас</small></div>'
+  +'<div class="opts">'+[['none','Никто — обслуживаем мы','цена в счёте, агент в рабочем состоянии'],['admin','Админ или менеджер','обучим, следит по инструкции'],['own','Свой ИТ-человек','дешевле, но риск на нём']].map(o=>'<button type="button" class="opt '+(procOwner===o[0]?'on':'')+'" onclick="setProcOwner(\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>').join('')+'</div>'
+  +(procOwner==='none'?'<div class="wz-l" style="margin-top:8px">Тариф поддержки</div><div class="opts">'
+    +'<button type="button" class="opt '+(supportTier==='base'?'on':'')+'" onclick="setSupportTier(\'base\')">Базовая поддержка<em>20 000 ₽ физ/самозанятый · 40 000 ₽ ИП/ООО</em></button>'
+    +'<button type="button" class="opt '+(supportTier==='office'?'on':'')+'" onclick="setSupportTier(\'office\')">Продуктовый офис<em>60 000 ₽/мес · ведение агентов в работе</em></button></div>'
+    +'<p class="wz-note">Агент без присмотра деградирует — поддержка держит его в рабочем состоянии. Цены — прайс 20.11.2026.</p>':'')
+  +'</div>';
+  const mb=document.getElementById('goalMoreBtn'); if(mb)mb.style.display='none';
+  const gm=document.getElementById('goalMeta'); if(gm)gm.style.display='none';
+  const s2=document.getElementById('ws2sub');
+  if(s2)s2.textContent='По каждой боли — кто сейчас делает и почём, и объём. Отсюда считается выгода и счёт.';
 }
 
 let wizStep=1;
 function goStep(n){
-  if(n>1&&!pickedRoles.length){toast('Сначала отметь хотя бы один сценарий');return;}
+  if(n>1&&!pickedPains.length){toast('Сначала отметь хотя бы одну боль');return;}
   if(n>2&&goals.length===0){toast('Отметь хотя бы одну рутину');return;}
   if(n>2&&!autonomy){toast('Выбери уровень самостоятельности');return;}
   if(n>4)n=4;
@@ -2077,7 +2126,7 @@ function updateLive(){
   const sl=document.getElementById('pbSlider');
   const rate=sl?(+sl.value||700):700;
   const saved=e.hours*rate, net=saved-e.monthly;
-  if(hintEl)hintEl.innerHTML=(pickedRoles.length>1?('<b>'+pickedRoles.length+' сценария</b> · '):'')+'освободит ~'+e.hours+' ч/мес ≈ <b>'+saved.toLocaleString('ru-RU')+' ₽</b> по '+rate.toLocaleString('ru-RU')+' ₽/ч · чистыми '+
+  if(hintEl)hintEl.innerHTML=(pickedPains.length>1?('<b>'+pickedPains.length+' боли</b> · '):'')+'освободит ~'+e.hours+' ч/мес ≈ <b>'+saved.toLocaleString('ru-RU')+' ₽</b> по '+rate.toLocaleString('ru-RU')+' ₽/ч · чистыми '+
     (net>=0?'+':'−')+Math.abs(net).toLocaleString('ru-RU')+' ₽/мес';
   const ok=document.getElementById('lvOk');
   if(ok){
@@ -2223,6 +2272,25 @@ function updateAcceptance(e,net){
   box.style.display='block';
 }
 
+/* Три источника выгоды на финале (решение 06.12). .brk-стили переиспользуем
+   через обёртку .brk — свои не заводим. */
+function renderBenefits(e){
+  const box=document.getElementById('benefitBox'); if(!box)return;
+  const b=e.benefits;
+  if(!pickedPains.length||!b||b.total<=0){box.style.display='none';return;}
+  const lines=[];
+  if(b.revenue>0)lines.push(['Спасённая выручка',b.revenue,'ночные заявки, записи, возврат — считаем, если хотя бы часть терялась']);
+  if(b.ops>0)lines.push(['Операционные косты',b.ops,'часы людей и подписки, которые агент забирает']);
+  if(b.hire>0)lines.push(['Незаплаченный найм',b.hire,'функция закрыта агентом вместо вакансии']);
+  const net=Math.round(b.total-e.monthly);
+  box.innerHTML='<div class="brk" style="margin-top:14px"><div class="brow total" style="justify-content:center"><span style="font-weight:600">Выгода в месяц — '+pickedPains.length+' '+(pickedPains.length===1?'боль':'боли')+'</span></div>'
+    +lines.map(l=>'<div class="brow"><span>'+l[0]+'</span><b>'+Math.round(l[1]).toLocaleString('ru-RU')+' ₽</b></div>').join('')
+    +'<div class="brow total"><span>Итого выгода</span><b>'+Math.round(b.total).toLocaleString('ru-RU')+' ₽/мес</b></div>'
+    +'<div class="brow"><span>Владение агентом</span><b>−'+e.monthly.toLocaleString('ru-RU')+' ₽</b></div>'
+    +'<div class="brow total"><span>'+(net>=0?'Чистыми после владения':'Не окупается — см. счёт ниже')+'</span><b>'+(net>=0?'+':'−')+Math.abs(net).toLocaleString('ru-RU')+' ₽/мес</b></div></div>'
+    +(b.revenue>0?'<p class="wz-note" style="margin-top:6px">Выручка считается по допущению чека 3 000 ₽ — поправь ползунком в шаге 2, если твой чек другой.</p>':'');
+  box.style.display='block';
+}
 function calculate(){
   const e=estimate(); if(!e)return;
   const g=GOALS.find(x=>x.id===goal)||GOALS.find(x=>x.id===goals[0])||null;
@@ -2250,6 +2318,7 @@ function calculate(){
     +' \u00b7 <b>\u2248 '+_saved.toLocaleString('ru-RU')+' \u20bd/\u043c\u0435\u0441</b> \u043f\u043e \u0441\u0442\u0430\u0432\u043a\u0435 '+_rate.toLocaleString('ru-RU')+' \u20bd/\u0447';
   document.getElementById('ahaSavingNote').textContent='\u041d\u0430 \u00ab'+aut.label+'\u00bb \u0430\u0432\u0442\u043e\u043d\u043e\u043c\u043d\u043e\u0441\u0442\u0438 \u0430\u0433\u0435\u043d\u0442 \u0431\u0435\u0440\u0451\u0442 \u043d\u0430 \u0441\u0435\u0431\u044f \u0440\u0443\u0442\u0438\u043d\u0443, \u0430 \u0442\u044b \u0437\u0430\u0431\u0438\u0440\u0430\u0435\u0448\u044c \u0432\u0440\u0435\u043c\u044f. \u0421\u0442\u0430\u0432\u043a\u0443 \u043c\u0435\u043d\u044f\u0435\u0448\u044c \u043f\u043e\u043b\u0437\u0443\u043d\u043a\u043e\u043c \u043d\u0438\u0436\u0435.';
   renderHeroCompare(e,_rate);
+  renderBenefits(e);
 
   const detail=document.getElementById('detailBox');
   /* unsure: цифр нет — процесс не назван, любые часы/экономия были бы выдумкой (аудит 20, D3) */
@@ -2417,6 +2486,19 @@ function briefParams(){
   if(r!==700)add('r',r);
   if(chosenOffer)add('o',chosenOffer);
   if(role)add('ro',role);
+  /* pain-first: боли + решения + объёмы + владелец. Короткие ключи — бюджет ссылки. */
+  if(pickedPains.length){
+    add('pi',pickedPains.join(','));
+    add('ps',pickedPains.map(id=>painState[id]?painState[id].sol:'').join(','));
+    add('pv',pickedPains.map(id=>painState[id]?painState[id].vol:'').join(','));
+    const pc2=pickedPains.map(id=>{const s=painState[id];if(!s)return '';
+      if(id==='hire'&&s.salary&&s.salary!==100000)return 'hire:'+s.salary;
+      if((id==='lead'||id==='rec'||id==='retn')&&s.check&&s.check!==3000)return id+':'+s.check;
+      return '';}).filter(Boolean).join(',');
+    if(pc2)add('pc',pc2);
+    if(procOwner!=='none')add('pw',procOwner);
+    if(procOwner==='none'&&supportTier==='office')add('pt','office');
+  }
   return q.join('&');
 }
 function briefUrl(){
@@ -2443,13 +2525,26 @@ function restoreFromUrl(){
   const r=+(q.get('r')||0); if(r>=100&&r<=10000){ const sl=document.getElementById('pbSlider'); if(sl)sl.value=r; }
   const o=q.get('o'); if(o&&OFFER_NAMES[o])chosenOffer=o;
   const ro=q.get('ro'); if(ro&&ROLES[ro]){role=ro; if(!goals.length){goals=ROLES[ro].goals.slice(0,2); goal=goals[0]; tasks=deriveTasks();}}
-  /* старые ссылки без ro: выводим сценарий из выбранной рутины, иначе расчёт не открыть */
-  if(goals.length){
-    /* роли восстанавливаем по совпадению рутин: не больше 3 и без «не знаю» */
-    pickedRoles=Object.keys(ROLES).filter(k=>k!=='unsure')
-      .map(k=>({k,score:ROLES[k].goals.filter(g=>goals.includes(g)).length}))
-      .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.k);
-    if(!role&&pickedRoles.length)role=pickedRoles[0];
+  /* pain-first: боли из ссылки; при их наличии — приоритет над legacy-маппингом */
+  const pi=q.get('pi');
+  if(pi){
+    pickedPains=pi.split(',').filter(k=>PAINS[k]);
+    pickedPains.forEach(id=>{ const s=painInit(id);
+      const sol=q.get('ps'); if(sol){ const arr=sol.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&PAINS[id].curSol.some(c=>c.id===arr[i]))s.sol=arr[i]; }
+      const vol=q.get('pv'); if(vol){ const arr=vol.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&PAINS[id].volSteps.some(v=>v.id===arr[i]))s.vol=arr[i]; }
+    });
+    const pc2=q.get('pc'); if(pc2){ pc2.split(',').forEach(pair=>{ const [id,val]=pair.split(':'); const s=painState[id]; const n=+val; if(s&&n>=500) s.check=n; if(s&&id==='hire'&&n>=20000) s.salary=n; }); }
+    const pw2=q.get('pw'); if(pw2&&['none','admin','own'].includes(pw2))procOwner=pw2;
+    const pt2=q.get('pt'); if(pt2&&['base','office'].includes(pt2))supportTier=pt2;
+    goals=goalsFromPains(); goal=goals[0]||null; tasks=deriveTasks();
+    role=pickedPains[0]||null;
+  }
+  /* старые ссылки без pi: боли выводим по совпадению рутин (legacy-совместимость) */
+  if(!pi&&goals.length){
+    pickedPains=PAIN_ORDER.filter(k=>PAINS[k].goals.some(g=>goals.includes(g))).slice(0,4);
+    if(!pickedPains.includes('lead')&&goals.includes('leads'))pickedPains.unshift('lead');
+    pickedPains.forEach(id=>painInit(id));
+    if(!role&&pickedPains.length)role=pickedPains[0];
   }
   return true;
 }
@@ -2508,6 +2603,17 @@ function briefBody(terse,url,kind,lead){
     if(st&&st.base)stTxt+=' ≈ '+st.base.toLocaleString('ru-RU')+' ₽/мес';
   }
   rows.push(['Старт',stTxt]);
+  /* pain-first: вместо «рутины» — боли с решением и объёмом; короткие подписи для ссылки */
+  const PAIN_SAY_T={lead:'заявки',rec:'записи',retn:'возврат',doc:'документы',rep:'отчёты',task:'контроль задач',hire:'найм'};
+  const SOL_SAY_T={none:'никто',hands:'руками',bot:'бот-подписка',staff:'ставка',vacancy:'вакансия',owner:'сам'};
+  const VOL_SAY_T={v30:'до 30/д',v100:'~100/д',v300:'300+/д',b200:'база 200',b1000:'база 1К',b5000:'база 5К+',h10:'до 10ч',h30:'10–30ч',h60:'30–60ч',h5:'до 5ч',h15:'5–15ч',vac1:'1 вакансия',vac2:'2 вакансии'};
+  if(pickedPains.length){
+    const pTxt=pickedPains.map(id=>{const s=painState[id];if(!s)return PAIN_SAY_T[id];
+      return (PAIN_SAY_T[id]||id)+' ('+(SOL_SAY_T[s.sol]||s.sol)+(VOL_SAY_T[s.vol]?', '+VOL_SAY_T[s.vol]:'')+')';}).join(' + ');
+    rows.push(['Боли',pTxt]);
+    if(procOwner!=='none')rows.push(['Обслуживание',procOwner==='own'?'свой ИТ-человек':'админ/менеджер']);
+    else rows.push(['Обслуживание','мы, '+(supportTier==='office'?'продуктовый офис':'базовая поддержка')]);
+  }
   /* что жрёт время */
   const gNames=goals.map(id=>{
     const g=GOALS.find(x=>x.id===id);
@@ -2535,6 +2641,11 @@ function briefBody(terse,url,kind,lead){
   money.push('владение '+(e.monthly||0).toLocaleString('ru-RU')+' ₽/мес'+(!e.monthly?' (модель на твоём железе)':''));
   if(st&&st.base)money.push('сейчас платишь ~'+st.base.toLocaleString('ru-RU')+' ₽/мес');
   if(e.hours&&rate&&!isUnsure)money.push('экономия ~'+Math.round(e.hours*rate).toLocaleString('ru-RU')+' ₽/мес по ставке '+rate.toLocaleString('ru-RU')+' ₽/ч');
+  if(e.benefits&&e.benefits.total>0){
+    const b=e.benefits;
+    money.push('выгода ~'+Math.round(b.total).toLocaleString('ru-RU')+' ₽/мес (выручка '+Math.round(b.revenue).toLocaleString('ru-RU')+', косты '+Math.round(b.ops).toLocaleString('ru-RU')+', найм '+Math.round(b.hire).toLocaleString('ru-RU')+')');
+    money.push('чистыми '+(b.total-e.monthly>=0?'+':'−')+Math.abs(Math.round(b.total-e.monthly)).toLocaleString('ru-RU')+' ₽/мес');
+  }
   rows.push(['Цифры',money.join(', ')]);
   /* пакет и цена */
   const pk=briefPacket(kind);
@@ -2566,7 +2677,17 @@ function briefCompact(kind){
   const isUnsure=(goal==='unsure'||goals.includes('unsure'));
   const rows=[];
   rows.push('Связка: '+briefPacket(kind).label);
-  if(!isUnsure){
+  /* pain-first: в компакт идёт строка болей с выгодой — главное в паспорте;
+     рутину в pain-режиме не дублируем */
+  if(pickedPains.length){
+    const PAIN_SAY_T={lead:'заявки',rec:'записи',retn:'возврат',doc:'документы',rep:'отчёты',task:'контроль',hire:'найм'};
+    rows.push('Боли: '+pickedPains.map(id=>PAIN_SAY_T[id]||id).join(', '));
+    if(e.benefits&&e.benefits.total>0){
+      const net=Math.round(e.benefits.total-e.monthly);
+      rows.push('Выгода ~'+Math.round(e.benefits.total).toLocaleString('ru-RU')+' ₽/мес · чистыми '+(net>=0?'+':'−')+Math.abs(net).toLocaleString('ru-RU'));
+    }
+  }
+  if(!isUnsure&&!pickedPains.length){
     const g=goals.map(id=>{const x=GOALS.find(y=>y.id===id);return x?(GOAL_SAY_T[id]||x.sn||x.t):'';}).filter(Boolean);
     if(g.length)rows.push('Рутина: '+g.join(', '));
   }
