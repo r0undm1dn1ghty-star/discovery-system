@@ -1745,7 +1745,8 @@ function estimate(){
       note:supportTier==='office'?'продуктовый офис 60 000 ₽/мес (прайс 20.11.2026)':'личное сопровождение 20 000 ₽ / бизнес 40 000 ₽ по форме (прайс 20.11.2026) · свой человек: −'+sup.toLocaleString('ru-RU')+' ₽/мес, риск на нём'});
   }
   const billTotal=items.reduce((a,b)=>a+b.v,0);
-  const hosting=billTotal-modelBill-connBill;
+  const supBill=(procOwner==='none'&&pickedPains.length)?supportCost():0;
+  const hosting=billTotal-modelBill-connBill-supBill;
   let handsHours=gs.reduce((s,g)=>s+g.econ,0); /* задачи выведены из целей — их часы уже внутри g.econ */
   const hostCost=hosting;
   const connTotal=connBill;
@@ -1759,7 +1760,7 @@ function estimate(){
   const handsTotal=handsHours;
   const benefits=painBenefits(agentShare); /* выгода от болей: revenue/ops/hire, ₽/мес */
   const startMoney=startBase();
-  return {monthly,hours:agentHours,handsHours:handsTotal,cat,modelKey,modelCost:modelBill,hostCost,connTotal,gateway,modelName:m.name,base:startMoney,bill:items,billHosting:hosting,tokIn,tokOut,calls,modelRaw:Math.round(tokenCost),benefits};
+  return {monthly,hours:agentHours,handsHours:handsTotal,cat,modelKey,modelCost:modelBill,hostCost,connTotal,supCost:supBill,gateway,modelName:m.name,base:startMoney,bill:items,billHosting:hosting,tokIn,tokOut,calls,modelRaw:Math.round(tokenCost),benefits};
 }
 /* ========== WIZARD: воронка из 7 шагов ==========
    Один вопрос на экран, прогресс, mini-CTA. Честному расчёту нужны 6 шагов —
@@ -2333,7 +2334,7 @@ function calculate(){
       document.getElementById('vsHands').style.transform='scaleX('+(Math.round(e.handsHours/max*100)/100)+')';
       document.getElementById('vsAgent').style.transform='scaleX('+(Math.round(e.hours/max*100)/100)+')';
     },60);
-    const rows=[['\u041c\u043e\u0434\u0435\u043b\u044c \u2014 '+e.modelName,e.modelCost],['\u0425\u043e\u0441\u0442\u0438\u043d\u0433'+(e.gateway?' (\u0441 \u0448\u043b\u044e\u0437\u043e\u043c \u0434\u043b\u044f Telegram)':''),e.hostCost],['\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f',e.connTotal]];
+    const rows=[['\u041c\u043e\u0434\u0435\u043b\u044c \u2014 '+e.modelName,e.modelCost],['\u0425\u043e\u0441\u0442\u0438\u043d\u0433'+(e.gateway?' (\u0441 \u0448\u043b\u044e\u0437\u043e\u043c \u0434\u043b\u044f Telegram)':''),e.hostCost],['\u041f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0430 \u2014 \u043c\u044b',e.supCost||0],['\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f',e.connTotal]];
     document.getElementById('brkTable').innerHTML=
       rows.filter(r=>r[1]>0).map(r=>'<div class="brow"><span>'+r[0]+'</span><b>'+r[1].toLocaleString('ru-RU')+' \u20bd</b></div>').join('')
       +(e.monthly===0?(e.modelKey==='local'?'<div class="brow"><span>Итого</span><b>0 \u20bd провайдеру — модель на твоём железе</b></div>':'<div class="brow"><span>Итого</span><b>0 \u20bd сейчас — тариф модели включится после диагностики</b></div>'):'<div class="brow total"><span>Итого</span><b>'+e.monthly.toLocaleString('ru-RU')+' \u20bd/\u043c\u0435\u0441</b></div>');
