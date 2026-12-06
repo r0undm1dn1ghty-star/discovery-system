@@ -1748,8 +1748,9 @@ function estimate(){
   const agentShare=draft=>({draft:0.3,review:0.5,auto:0.75,full:0.9}[draft]||0.5);
   const agentHours=Math.round(handsHours*agentShare(autonomy));
   const handsTotal=handsHours;
+  const benefits=painBenefits(agentShare); /* выгода от болей: revenue/ops/hire, ₽/мес */
   const startMoney=startBase();
-  return {monthly,hours:agentHours,handsHours:handsTotal,cat,modelKey,modelCost:modelBill,hostCost,connTotal,gateway,modelName:m.name,base:startMoney,bill:items,billHosting:hosting,tokIn,tokOut,calls,modelRaw:Math.round(tokenCost)};
+  return {monthly,hours:agentHours,handsHours:handsTotal,cat,modelKey,modelCost:modelBill,hostCost,connTotal,gateway,modelName:m.name,base:startMoney,bill:items,billHosting:hosting,tokIn,tokOut,calls,modelRaw:Math.round(tokenCost),benefits};
 }
 /* ========== WIZARD: воронка из 7 шагов ==========
    Один вопрос на экран, прогресс, mini-CTA. Честному расчёту нужны 6 шагов —
@@ -1846,6 +1847,131 @@ const ROLES={
         sub:'Типовая рутина уже подставлена — поправь под себя.'}
 };
 const ROLE_ORDER=['docs','leads','pm','risk','advice','unsure'];
+
+/* ====== PAINS: экономика от боли (воронка pain-first, решение 06.12) ======
+   Каждая боль = конкретный процесс: свои объёмы, своё текущее решение, своя выгода.
+   PAINS не заменяет GOALS — боли ссылаются на цели (goals), токен-движок и задачи
+   работают как раньше. Выгода считается из трёх источников (₽/мес): revenue (спасённая
+   выручка), ops (операционные косты: часы × ставка или замена части ставки), hire
+   (незаплаченный найм). Ставки и подписки — только с источником и датой; выдуманных
+   зарплат нет: «сотрудник руками» считается через ползунок ставки часа (час-линза). */
+const PAINS={
+  lead:{t:'Заявки теряются или висят',d:'обращения с сайтов, Авито, чатов — ответ и скрининг',
+    goals:['leads','repeat'],benefit:'revenue',unit:'lead',
+    volSteps:[{id:'v30',label:'до 30 заявок в день',n:30},{id:'v100',label:'около 100 в день',n:100},{id:'v300',label:'300+ в день',n:300}],
+    curSol:[
+      {id:'none',label:'Никто — теряем заявки',base:0,note:'выгода = спасённая выручка (запись + неявки + возврат), считается, если хотя бы часть терялась'},
+      {id:'hands',label:'Менеджер или админ руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
+      {id:'bot',label:'Бот-подписка / агрегатор',base:3650,src:'Найми.ИИ, тариф 3 650 ₽/мес, замер 14.10.2026',note:'выгода = разница с подпиской'}],
+    lead:'Заявки есть, дальше провал: ответ позже 15 минут остужает 30–50% лидов. Считаем не «скорость ответа», а записи: обращение → слот.'},
+  rec:{t:'Записи и напоминания',d:'слоты, неявки, подтверждения',
+    goals:['remind'],benefit:'revenue',unit:'lead',
+    volSteps:[{id:'v30',label:'до 30 записей в день',n:30},{id:'v100',label:'около 100 в день',n:100},{id:'v300',label:'300+ в день',n:300}],
+    curSol:[
+      {id:'hands',label:'Админ напоминает руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
+      {id:'bot',label:'Платформа записи (подписка)',base:2700,src:'beauty-платформы 1 490–3 890 ₽/мес, КАРТА-платформ, 30.11.2026',note:'выгода = разница с подпиской'},
+      {id:'none',label:'Напоминаний нет — неявки',base:0,note:'неявки съедают 20–30% записей; выгода = спасённые слоты'}],
+    lead:'Неявка — самый дорогой разрыв: 20–30% записей. Напоминание и подтверждение дешевле каждого потерянного слота.'},
+  retn:{t:'Старые клиенты не возвращаются',d:'база есть, касаний нет',
+    goals:['repeat'],benefit:'revenue',unit:'base',
+    volSteps:[{id:'b200',label:'база ~200 контактов',n:200},{id:'b1000',label:'~1 000 контактов',n:1000},{id:'b5000',label:'5 000+ контактов',n:5000}],
+    curSol:[
+      {id:'none',label:'База спит',base:0,note:'выгода = возврат: 5% базы × чек × маржа'},
+      {id:'hands',label:'Рассылки руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'}],
+    lead:'Возврат делает деньги там, где ответ — только гигиена: старая база, которой никто не пишет. Подключение базы — отдельное соглашение + NDA; пилот начинается с обращений.'},
+  doc:{t:'Документы, договоры, акты',d:'первичка, сверка, разбор входящих',
+    goals:['paper','quote'],benefit:'ops',unit:'hour',
+    volSteps:[{id:'h10',label:'до 10 ч/мес на бумаги',n:10},{id:'h30',label:'10–30 ч/мес',n:30},{id:'h60',label:'30–60+ ч/мес',n:60}],
+    curSol:[
+      {id:'hands',label:'Бухгалтер или сам владелец',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
+      {id:'staff',label:'Держат ставку на первичку',base:40000,src:'вакансии бухгалтер-первичка 60–90 тыс. ₽, агент заменяет 50–60% ставки → 30–50 тыс./мес; hh СПб, 27.11.2026',note:'выгода = замена части ставки'}],
+    lead:'Бумажный водопад: счета, акты, сверки. Боль признана деньгами — 607 вакансий «бухгалтер + первичка» в одном СПб (hh, 27.11).'},
+  rep:{t:'Отчёты собираю руками',d:'выгрузки, сводки, одна и та же таблица каждую неделю',
+    goals:['report','scan'],benefit:'ops',unit:'hour',
+    volSteps:[{id:'h10',label:'до 10 ч/мес на отчёты',n:10},{id:'h30',label:'10–30 ч/мес',n:30},{id:'h60',label:'30–60+ ч/мес',n:60}],
+    curSol:[
+      {id:'hands',label:'Сам или сотрудник руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'}],
+    lead:'Крупнейший сценарий ИИ в CRM — 40% компаний (BPMSoft, 26.11). Регулярный отчёт — чистые часы, выручки тут нет.'},
+  task:{t:'Задачи висят, пока не пнёшь',d:'контроль исполнителей, статусы, просрочки',
+    goals:['remind','report'],benefit:'ops',unit:'hour',
+    volSteps:[{id:'h5',label:'до 5 ч/мес на контроль',n:5},{id:'h15',label:'5–15 ч/мес',n:15},{id:'h30',label:'15–30+ ч/мес',n:30}],
+    curSol:[
+      {id:'hands',label:'Владелец пинает сам',base:0,hourLens:true,note:'выгода = часы владельца по его ставке'},
+      {id:'none',label:'Никто не пинает — задачи висят',base:0,note:'консервативно: считаем как часы по ставке, упущенную выручку не добавляем'}],
+    lead:'Прямая цитата владельца из замера: «лиды цепляются, а задачи висят, пока не пнёшь». Агент-контролёр пинает вместо тебя.'},
+  hire:{t:'Не могу нанять на дыру',d:'вакансия висит, роста нет',
+    goals:['repeat','leads'],benefit:'hire',unit:'vacancy',
+    volSteps:[{id:'vac1',label:'одна вакансия',n:1},{id:'vac2',label:'две вакансии',n:2}],
+    curSol:[
+      {id:'vacancy',label:'Вакансия висит >3 недель',base:100000,salaryInput:true,src:'рекрутёр 80–120 тыс. ₽/мес, hh СПб, 27.11.2026 — дефолт 100 тыс., правь на зарплату своей вакансии',note:'выгода = незаплаченный найм: зарплата функции × доля закрытия агентом'},
+      {id:'owner',label:'Владелец тянет сам',base:0,hourLens:true,note:'выгода = часы владельца по его ставке'}],
+    lead:'Не находишь человека — дыра закрывается агентом без найма: ни времени на подбор, ни зарплаты. Пока ищете — и чтобы искать меньше.'}
+};
+const PAIN_ORDER=['lead','rec','retn','doc','rep','task','hire'];
+
+/* Состояние болей: {sol, vol, check, salary} на каждую выбранную боль.
+   Дефолты ленивые: sol = первый вариант, vol = первая ступень, чек 3 000 ₽ —
+   допущение из канон-таблицы (минимальный чек, салон), подпись «поправь» обязательна.
+   Зарплата найма — дефолт 100 000 ₽ (рекрутёр 80–120 тыс., hh СПб, 27.11.2026). */
+let pickedPains=[];
+const painState={};
+function painInit(id){
+  const P=PAINS[id]; if(!P||painState[id])return painState[id];
+  painState[id]={sol:P.curSol[0].id, vol:P.volSteps[0].id,
+    check:(P.unit==='lead'||P.unit==='base')?3000:null,
+    salary:(P.curSol[0].salaryInput?100000:null)};
+  return painState[id];
+}
+function painSet(id,patch){
+  const s=painInit(id); if(!s)return;
+  Object.assign(s,patch); if(estimate())calculate();
+}
+function painVolN(id){
+  const P=PAINS[id],s=painState[id]; if(!P||!s)return 0;
+  const v=P.volSteps.find(x=>x.id===s.vol);
+  return v?v.n:0;
+}
+/* Цели от болей (для фазы 2): рутина = объединение goals выбранных болей без дублей */
+function goalsFromPains(){
+  const set=[]; pickedPains.forEach(id=>{(PAINS[id].goals||[]).forEach(g=>{if(!set.includes(g))set.push(g);});});
+  return set;
+}
+/* ── ВЫГОДА ПО БОЛИ: три источника, все ₽/мес ──
+   Константы — из КАНОН-сценарии-парсера-2026-11-27 (свой замер):
+     COOL 0.3 — нижняя граница «ответ позже 15 минут остужает 30–50% лидов»
+     CONV 0.3 — «80 тыс. цена, 30% конверсия заявки в запись»
+     MARGIN 1/3 — маржа от чека в той же таблице
+     NOSHOW 0.25 — середина «неявки съедают 20–30% записей»
+     RETN 0.05 — «5% базы × чек × маржа»
+   «Быстрый ответ» сам по себе не окупает — считаем записи/неявки/возврат,
+   никогда «скорость ответа × конверсия». agentShare — общий с estimate(). */
+function painBenefits(agentShare){
+  const res={revenue:0,ops:0,hire:0,total:0,notes:[]};
+  if(!pickedPains.length)return res;
+  const rate=+(document.getElementById('pbSlider')||{value:700}).value||700;
+  const aut=AUTONOMY.find(x=>x.id===autonomy);
+  const share=agentShare(autonomy);
+  pickedPains.forEach(id=>{
+    const P=PAINS[id],s=painState[id]; if(!P||!s)return;
+    const sol=P.curSol.find(x=>x.id===s.sol); if(!sol)return;
+    const n=painVolN(id);
+    const hoursOfPain=P.volSteps.some(v=>v.id[0]==='h')?n:(P.goals||[]).reduce((a,g)=>{const G=GOALS.find(x=>x.id===g);return a+(G?G.econ:0);},0);
+    if(sol.hourLens){ res.ops+=hoursOfPain*share*rate; res.notes.push(id+':hands:'+Math.round(hoursOfPain*share)+'ч×'+rate); return; }
+    if(sol.salaryInput){ res.hire+=(s.salary||sol.base)*share; res.notes.push(id+':hire:'+(s.salary||sol.base)+'×'+share); return; }
+    if(sol.id==='staff'){ res.ops+=30000; res.notes.push(id+':staff:30000 (нижняя граница 30–50 тыс., hh 27.11)'); return; }
+    /* bot: агент заменяет подписку — консервативно только её цена, выручку не считаем */
+    if(sol.id==='bot'){ res.ops+=sol.base; res.notes.push(id+':bot:'+sol.base); return; }
+    if(sol.id==='none'){
+      const check=s.check||3000;
+      if(id==='lead'){ const v=n*30*0.3*0.3*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (чек '+check+' — допущение, поправь; считаем, если заявки терялись)'); }
+      else if(id==='rec'){ const v=n*30*0.25*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (неявки 25% от записей, чек '+check+' — допущение)'); }
+      else if(id==='retn'){ const v=n*0.05*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (5% базы × чек × маржа; база — по соглашению + NDA)'); }
+      else { const v=hoursOfPain*share*rate; res.ops+=v; res.notes.push(id+':ops:'+Math.round(v)); }
+    }
+  });
+  res.total=res.revenue+res.ops+res.hire;
+  return res;
+}
 let role=null, goalsExpanded=false, modelClass=null, loadTarget=null, pickedRoles=[];
 function renderRoleOpts(){
   const el=document.getElementById('roleOpts'); if(!el)return;
