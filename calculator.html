@@ -2509,8 +2509,11 @@ function briefUrl(){
 function restoreFromUrl(){
   let q; try{ q=new URLSearchParams(location.search||''); }catch(e){ return false; }
   const t=q.get('t');
-  if(!t||!STARTS.some(x=>x.id===t))return false;
-  start=t; userStartChosen=true;
+  /* pain-ссылки без t — тоже валидный вход: считаем «с нуля» (pi главный, 06.12) */
+  const pi0=q.get('pi');
+  if(!t&&pi0){ start='nothing'; userStartChosen=true; }
+  else if(!t||!STARTS.some(x=>x.id===t))return false;
+  if(t){ start=t; userStartChosen=true; }
   if(t==='sub'){ const s=q.get('s'); if(s&&SUBS.some(x=>x.id===s)){subPick=s;applySub();} }
   const g=(q.get('g')||'').split(',').filter(id=>GOALS.some(x=>x.id===id)).slice(0,3);
   if(g.length){ goals=g; goal=goals[0]; tasks=deriveTasks(); }
