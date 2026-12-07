@@ -1889,7 +1889,8 @@ const PAINS={
       {id:'none',label:'Никто — теряем заявки',base:0,note:'выгода = спасённая выручка (запись + неявки + возврат), считается, если хотя бы часть терялась'},
       {id:'hands',label:'Менеджер или админ руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
       {id:'bot',label:'Бот-подписка / агрегатор',base:3650,src:'Найми.ИИ, тариф 3 650 ₽/мес, замер 14.10.2026',note:'выгода = разница с подпиской'}],
-    lead:'Заявки есть, дальше провал: ответ позже 15 минут остужает 30–50% лидов. Считаем не «скорость ответа», а записи: обращение → слот.'},
+    lead:'Заявки есть, дальше провал: ответ позже 15 минут остужает 30–50% лидов. Считаем не «скорость ответа», а записи: обращение → слот.',
+    priceDef:{human:{price:0,hint:'зарплата того, кто закрывает — впиши свою'},sub:{price:3650,hint:'типовая бот-подписка, Найми.ИИ 14.10.2026'}}},
   rec:{t:'Договорённости срываются',d:'клиент согласился — и пропал: без напоминания не приходит',
     goals:['remind'],benefit:'revenue',unit:'lead',
     volSteps:[{id:'v100',label:'до 100 договорённостей в месяц',n:100},{id:'v500',label:'около 500 в месяц',n:500},{id:'v1000',label:'1000+ в месяц',n:1000}],
@@ -1897,7 +1898,8 @@ const PAINS={
       {id:'hands',label:'Админ напоминает руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
       {id:'bot',label:'Платформа записи (подписка)',base:2700,src:'beauty-платформы 1 490–3 890 ₽/мес, КАРТА-платформ, 30.11.2026',note:'выгода = разница с подпиской'},
       {id:'none',label:'Напоминаний нет — неявки',base:0,note:'неявки съедают 20–30% записей; выгода = спасённые слоты'}],
-    lead:'Договорённость без напоминания срывается — и срывается часто, у всех. Напоминание дешевле каждого потерянного клиента.'},
+    lead:'Договорённость без напоминания срывается — и срывается часто, у всех. Напоминание дешевле каждого потерянного клиента.',
+    priceDef:{human:{price:0,hint:'время админа на напоминания — впиши как деньги'},sub:{price:2700,hint:'типовая платформа напоминаний, КАРТА-платформ 30.11.2026'}}},
   retn:{t:'Старые клиенты не возвращаются',d:'база есть, касаний нет',
     goals:['repeat'],benefit:'revenue',unit:'base',
     volSteps:[{id:'b200',label:'база ~200 контактов',n:200},{id:'b1000',label:'~1 000 контактов',n:1000},{id:'b5000',label:'5 000+ контактов',n:5000}],
@@ -1911,20 +1913,23 @@ const PAINS={
     curSol:[
       {id:'hands',label:'Бухгалтер или сам владелец',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
       {id:'staff',label:'Держат ставку на первичку',base:40000,src:'вакансии бухгалтер-первичка 60–90 тыс. ₽, агент заменяет 50–60% ставки → 30–50 тыс./мес; hh СПб, 27.11.2026',note:'выгода = замена части ставки'}],
-    lead:'Бумажный водопад: счета, акты, сверки. Боль признана деньгами — 607 вакансий «бухгалтер + первичка» в одном СПб (hh, 27.11).'},
+    lead:'Бумажный водопад: счета, акты, сверки. Боль признана деньгами — 607 вакансий «бухгалтер + первичка» в одном СПб (hh, 27.11).',
+    priceDef:{human:{price:0,hint:'время бухгалтера/владельца — впиши как деньги'}}},
   rep:{t:'Отчёты собираю руками',d:'выгрузки, сводки, одна и та же таблица каждую неделю',
     goals:['report','scan'],benefit:'ops',unit:'hour',
     volSteps:[{id:'h10',label:'до 10 ч/мес на отчёты',n:10},{id:'h30',label:'10–30 ч/мес',n:30},{id:'h60',label:'30–60+ ч/мес',n:60}],
     curSol:[
       {id:'hands',label:'Сам или сотрудник руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'}],
-    lead:'Крупнейший сценарий ИИ в CRM — 40% компаний (BPMSoft, 26.11). Регулярный отчёт — чистые часы, выручки тут нет.'},
+    lead:'Крупнейший сценарий ИИ в CRM — 40% компаний (BPMSoft, 26.11). Регулярный отчёт — чистые часы, выручки тут нет.',
+    priceDef:{human:{price:0,hint:'время на отчёты — впиши как деньги'}}},
   task:{t:'Задачи висят, пока не пнёшь',d:'контроль исполнителей, статусы, просрочки',
     goals:['remind','report'],benefit:'ops',unit:'hour',
     volSteps:[{id:'h5',label:'до 5 ч/мес на контроль',n:5},{id:'h15',label:'5–15 ч/мес',n:15},{id:'h30',label:'15–30+ ч/мес',n:30}],
     curSol:[
       {id:'hands',label:'Владелец пинает сам',base:0,hourLens:true,note:'выгода = часы владельца по его ставке'},
       {id:'none',label:'Никто не пинает — задачи висят',base:0,note:'консервативно: считаем как часы по ставке, упущенную выручку не добавляем'}],
-    lead:'Прямая цитата владельца из замера: «лиды цепляются, а задачи висят, пока не пнёшь». Агент-контролёр пинает вместо тебя.'},
+    lead:'Прямая цитата владельца из замера: «лиды цепляются, а задачи висят, пока не пнёшь». Агент-контролёр пинает вместо тебя.',
+    priceDef:{human:{price:0,hint:'время на пинание — впиши как деньги'}}},
   hire:{t:'Не могу нанять на дыру',d:'вакансия висит, роста нет',
     goals:['repeat','leads'],benefit:'hire',unit:'vacancy',
     volSteps:[{id:'vac1',label:'одна вакансия',n:1},{id:'vac2',label:'две вакансии',n:2}],
@@ -1934,44 +1939,47 @@ const PAINS={
        src:'зарплата — из твоей вакансии, дефолт 100 тыс. (рекрутёр 80–120 тыс., hh СПб, 27.11.2026)',
        note:'выгода = зарплата × доля, которую агент реально закроет — зависит от позиции'},
       {id:'owner',label:'Владелец тянет сам',base:0,hourLens:true,note:'выгода = часы владельца по его ставке'}],
-    lead:'Не находишь человека — дыра закрывается агентом без найма: ни времени на подбор, ни зарплаты. Пока ищете — и чтобы искать меньше.'}
+    lead:'Не находишь человека — дыра закрывается агентом без найма: ни времени на подбор, ни зарплаты. Пока ищете — и чтобы искать меньше.',
+    priceDef:{human:{price:100000,hint:'зарплата из твоей вакансии; дефолт — рекрутёр 80–120 тыс., hh СПб 27.11.2026'}}}
 };
 const PAIN_ORDER=['lead','rec','retn','doc','rep','task','hire'];
 
-/* Состояние болей: {sol, vol, check, salary} на каждую выбранную боль.
-   Дефолты ленивые: sol = первый вариант, vol = первая ступень, чек 3 000 ₽ —
-   допущение из канон-таблицы (минимальный чек, салон), подпись «поправь» обязательна.
-   Зарплата найма — дефолт 100 000 ₽ (рекрутёр 80–120 тыс., hh СПб, 27.11.2026). */
+/* Состояние болей — модель «деньги клиента» (решение 07.12): {resp, price, contacts, check, salary, share}.
+   resp: human (человек) / sub (подписка) / none (никто — теряем).
+   Клиент даёт одну цифру — сколько процесс стоит сейчас, ₽/мес; категории и объёмы
+   калькулятор достраивает сам. Никаких анкет «кто закрывает» и «сколько в день». */
 let pickedPains=[];
 const painState={};
 function painInit(id){
   const P=PAINS[id]; if(!P||painState[id])return painState[id];
-  painState[id]={sol:P.curSol[0].id, vol:P.volSteps[0].id,
-    check:(P.unit==='lead'||P.unit==='base')?3000:null,
-    salary:(P.curSol[0].salaryInput?100000:null),
-    share:(P.curSol[0].shareOpts?P.curSol[0].shareOpts[1].id:null)};
+  const def=P.priceDef||{};
+  painState[id]={resp:def.resp||'human', price:def.price||0,
+    contacts:(P.unit==='base'?200:100),
+    check:3000,
+    salary:(id==='hire'?100000:0),
+    share:(id==='hire'?'s50':null)};
   return painState[id];
 }
 function painSet(id,patch){
   const s=painInit(id); if(!s)return;
+  const respChanged=patch.resp&&patch.resp!==s.resp;
   Object.assign(s,patch);
-  painSyncLoad(); /* объёмы болей гонят нагрузку: цена растёт с процессами */
-  if(estimate())calculate();
+  /* смена ответственного подставляет типовую цену процесса (источник — в подсказке) */
+  if(respChanged){ const d=(PAINS[id].priceDef&&PAINS[id].priceDef[patch.resp])||{}; s.price=d.price||0; }
+  painSyncLoad(); if(estimate())calculate();
 }
-/* Мост боль→нагрузка: максимальная ступень заявок/записей задаёт loadTarget,
-   иначе счёт стоит как вкопанный при добавлении процессов (жалоба 06.12). */
+/* Мост боль→нагрузка: обращения из цифры клиента (не анкета) */
 function painSyncLoad(){
-  const LOAD={v30:300,v100:1000,v300:3000};
+  const LOAD=[[0,300],[400,1000],[900,3000]];
   let max=0;
-  pickedPains.forEach(id=>{const P=PAINS[id],s=painState[id];if(!P||!s)return;
-    if(LOAD[s.vol]&&LOAD[s.vol]>max)max=LOAD[s.vol];});
-  if(max&&max!==(loadTarget||0)){loadTarget=max;
+  pickedPains.forEach(id=>{const s=painState[id];if(s&&s.contacts)max=Math.max(max,s.contacts);});
+  let t=300; LOAD.forEach(p=>{if(max>=p[0])t=p[1];});
+  if(max&&t!==(loadTarget||0)){loadTarget=t;
     document.querySelectorAll('#loadOpts .opt').forEach(b=>b.classList.toggle('on',+b.dataset.l===loadTarget));}
 }
 function painVolN(id){
-  const P=PAINS[id],s=painState[id]; if(!P||!s)return 0;
-  const v=P.volSteps.find(x=>x.id===s.vol);
-  return v?v.n:0;
+  const s=painState[id]; if(!s)return 0;
+  return (id==='lead'||id==='rec'||id==='retn')?(s.contacts||0):0;
 }
 /* Цели от болей (для фазы 2): рутина = объединение goals выбранных болей без дублей */
 function goalsFromPains(){
@@ -1991,25 +1999,24 @@ function painBenefits(agentShare){
   const res={revenue:0,ops:0,hire:0,total:0,notes:[]};
   if(!pickedPains.length)return res;
   const rate=+(document.getElementById('pbSlider')||{value:700}).value||700;
-  const aut=AUTONOMY.find(x=>x.id===autonomy);
   const share=agentShare(autonomy);
   pickedPains.forEach(id=>{
     const P=PAINS[id],s=painState[id]; if(!P||!s)return;
-    const sol=P.curSol.find(x=>x.id===s.sol); if(!sol)return;
-    const n=painVolN(id);
-    const hoursOfPain=P.volSteps.some(v=>v.id[0]==='h')?n:(P.goals||[]).reduce((a,g)=>{const G=GOALS.find(x=>x.id===g);return a+(G?G.econ:0);},0);
-    if(sol.hourLens){ res.ops+=hoursOfPain*share*rate; res.notes.push(id+':hands:'+Math.round(hoursOfPain*share)+'ч×'+rate); return; }
-    if(sol.salaryInput){ const sh=(sol.shareOpts||[]).find(x=>x.id===s.share)||{v:0.5}; res.hire+=(s.salary||sol.base)*sh.v; res.notes.push(id+':hire:'+(s.salary||sol.base)+'×'+sh.v); return; }
-    if(sol.id==='staff'){ res.ops+=30000; res.notes.push(id+':staff:30000 (нижняя граница 30–50 тыс., hh 27.11)'); return; }
-    /* bot: агент заменяет подписку — консервативно только её цена, выручку не считаем */
-    if(sol.id==='bot'){ res.ops+=sol.base; res.notes.push(id+':bot:'+sol.base); return; }
-    if(sol.id==='none'){
-      const check=s.check||3000;
-      if(id==='lead'){ const v=n*0.3*0.3*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (обращений/мес ×30% остывших ×30% конверсия × чек/3; чек '+check+' — допущение, поправь; считаем, если часть терялась)'); }
-      else if(id==='rec'){ const v=n*0.25*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (договорённостей/мес ×25% срывов × чек/3; чек '+check+' — допущение)'); }
-      else if(id==='retn'){ const v=n*0.05*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (5% базы × чек × маржа; база — по соглашению + NDA)'); }
-      else { const v=hoursOfPain*share*rate; res.ops+=v; res.notes.push(id+':ops:'+Math.round(v)); }
+    /* универсальная модель «деньги клиента»: выгода боли = то, что он платит (или
+       теряет) сейчас × доля, которую агент забирает. Категории — за кадром. */
+    const sh=(id==='hire')?((PAINS[id].curSol[0].shareOpts||[]).find(x=>x.id===s.share)||{v:0.5}).v:share;
+    const price=(id==='hire')?(s.salary||100000):(s.price||0);
+    if(s.resp==='human'){
+      if(id==='hire'){ res.hire+=price*sh; res.notes.push(id+':hire:'+price+'×'+sh); return; }
+      res.ops+=price*sh; res.notes.push(id+':ops:'+Math.round(price*sh)+' (его цифра '+price+' × доля агента '+share+')'); return;
     }
+    if(s.resp==='sub'){ res.ops+=price; res.notes.push(id+':sub:'+price+' (подписка заменяется целиком)'); return; }
+    /* никто — теряем: считаем от известных ему цифр (обращения, база, чек) */
+    const check=s.check||3000;
+    if(id==='lead'){ const v=(s.contacts||0)*0.3*0.3*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' ('+(s.contacts)+' обращений/мес ×30% остывших ×30% конверсия × чек/3)'); }
+    else if(id==='rec'){ const v=(s.contacts||0)*0.25*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' ('+(s.contacts)+' договорённостей/мес ×25% срывов × чек/3)'); }
+    else if(id==='retn'){ const v=(s.contacts||0)*0.05*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (база '+(s.contacts)+' ×5% возврат × чек/3; база — по соглашению + NDA)'); }
+    else { const hoursOfPain=(P.goals||[]).reduce((a,g)=>{const G=GOALS.find(x=>x.id===g);return a+(G?G.econ:0);},0); res.ops+=hoursOfPain*share*rate; res.notes.push(id+':ops:'+Math.round(hoursOfPain*share*rate)); }
   });
   res.total=res.revenue+res.ops+res.hire;
   return res;
@@ -2076,20 +2083,25 @@ function renderPainCfg(){
   if(!pickedPains.length){el.innerHTML='';return;}
   el.innerHTML=pickedPains.map(id=>{
     const P=PAINS[id],s=painState[id]; if(!s)return '';
-    const sols=P.curSol.map(c=>'<button type="button" class="opt '+(s.sol===c.id?'on':'')+'" onclick="painSet(\''+id+'\',{sol:\''+c.id+'\'})">'+c.label+(c.base?'<em>~'+c.base.toLocaleString('ru-RU')+' ₽/мес сейчас</em>':'')+'</button>').join('');
-    const vols=P.volSteps.map(v=>'<button type="button" class="opt '+(s.vol===v.id?'on':'')+'" onclick="painSet(\''+id+'\',{vol:\''+v.id+'\'})">'+v.label+'</button>').join('');
-    const sol=P.curSol.find(x=>x.id===s.sol);
-    let extra='';
-    if(sol&&sol.salaryInput){
-      extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽/мес\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽/мес</p>'
-        +(sol.shareOpts?'<div class="wz-l" style="margin-top:10px;font-weight:500;font-size:14px">Что из этой функции агент закроет?</div><div class="opts">'+sol.shareOpts.map(o=>'<button type="button" class="opt '+(s.share===o.id?'on':'')+'" onclick="painSet(\''+id+'\',{share:\''+o.id+'\'})">'+o.label+'</button>').join('')+'</div>':'');
+    const money=(id==='hire')?(s.salary||100000):(s.price||0);
+    const hint=(P.priceDef&&P.priceDef[s.resp]&&P.priceDef[s.resp].hint)||'';
+    const mkey=(id==='hire')?'salary':'price';
+    let body='<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Сколько это стоит сейчас? <small>₽/мес — порядок, не копейки</small></div>'
+      +'<input type="range" min="0" max="150000" step="1000" value="'+money+'" style="width:100%" aria-label="Стоимость процесса в месяц" oninput="painSet(\''+id+'\',{'+mkey+':+this.value});document.getElementById(\'moneyVal'+id+'\').textContent=(+this.value).toLocaleString(\'ru-RU\')+\' ₽/мес\'"><p class="wz-note" id="moneyVal'+id+'">'+money.toLocaleString('ru-RU')+' ₽/мес'+(hint?' · '+hint:'')+'</p>';
+    if(s.resp==='none'&&(id==='lead'||id==='rec')){
+      body+='<div class="wz-l" style="margin-top:10px;font-weight:500;font-size:14px">Сколько обращений приходит в месяц?</div><input type="range" min="20" max="2000" step="10" value="'+(s.contacts||100)+'" style="width:100%" aria-label="Обращений в месяц" oninput="painSet(\''+id+'\',{contacts:+this.value});document.getElementById(\'contVal'+id+'\').textContent=(+this.value).toLocaleString(\'ru-RU\')+\' в месяц\'"><p class="wz-note" id="contVal'+id+'">'+(s.contacts||100)+' в месяц</p><input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'средний чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">средний чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>';
     }
-    if(sol&&(sol.id==='none')&&(id==='lead'||id==='rec'||id==='retn'))extra='<input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">средний чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>'+(id==='retn'?'<p class="wz-note">База подключается по отдельному соглашению + NDA.</p>':'');
+    if(s.resp==='none'&&id==='retn'){
+      body+='<div class="wz-l" style="margin-top:10px;font-weight:500;font-size:14px">Сколько клиентов в базе?</div><input type="range" min="50" max="10000" step="50" value="'+(s.contacts||200)+'" style="width:100%" aria-label="Клиентов в базе" oninput="painSet(\''+id+'\',{contacts:+this.value});document.getElementById(\'contVal'+id+'\').textContent=(+this.value).toLocaleString(\'ru-RU\')+\' клиентов\'"><p class="wz-note" id="contVal'+id+'">'+(s.contacts||200)+' клиентов</p><input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'средний чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">средний чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p><p class="wz-note">База подключается по отдельному соглашению + NDA.</p>';
+    }
+    if(id==='hire'&&s.resp==='human'){
+      const shOpts=(P.curSol[0].shareOpts||[]);
+      body+='<div class="wz-l" style="margin-top:10px;font-weight:500;font-size:14px">Что из этой функции агент закроет?</div><div class="opts">'+shOpts.map(o=>'<button type="button" class="opt '+(s.share===o.id?'on':'')+'" onclick="painSet(\''+id+'\',{share:\''+o.id+'\'})">'+o.label+'</button>').join('')+'</div>';
+    }
     return '<div class="pain-cfg" data-pain="'+id+'"><div class="wz-l">'+P.t+'<small>'+P.d+'</small></div>'
-      +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Кто сейчас закрывает?</div>'
-      +'<div class="opts big">'+sols+'</div>'
-      +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Сколько в день?</div>'
-      +'<div class="opts">'+vols+'</div>'+extra+'</div>';
+      +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Кто отвечает за процесс?</div>'
+      +'<div class="opts big">'+[['human','Человек','зарплата или часы'],['sub','Подписка','бот или платформа'],['none','Никто — теряем','боль продолжается']].map(o=>'<button type="button" class="opt '+(s.resp===o[0]?'on':'')+'" onclick="painSet(\''+id+'\',{resp:\''+o[0]+'\'})">'+o[1]+'<em>'+o[2]+'</em></button>').join('')+'</div>'
+      +body+'</div>';
   }).join('')
   +'<div class="pain-cfg"><div class="wz-l">Кто следит за агентом? <small>агент без присмотра деградирует</small></div>'
   +'<div class="opts">'+[['none','Никто — следите вы','обслуживаем мы, добавка в счёте'],['admin','Админ','обучим, следит по инструкции'],['own','Свой ИТ','дешевле, риск на нём']].map(o=>'<button type="button" class="opt '+(procOwner===o[0]?'on':'')+'" onclick="setProcOwner(\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>').join('')+'</div>'
@@ -2523,16 +2535,17 @@ function briefParams(){
   if(r!==700)add('r',r);
   if(chosenOffer)add('o',chosenOffer);
   if(role)add('ro',role);
-  /* pain-first: боли + решения + объёмы + владелец. Короткие ключи — бюджет ссылки. */
+  /* pain-first: боли + цена процесса + кто отвечает. Короткие ключи — бюджет ссылки. */
   if(pickedPains.length){
     add('pi',pickedPains.join(','));
-    add('ps',pickedPains.map(id=>painState[id]?painState[id].sol:'').join(','));
-    add('pv',pickedPains.map(id=>painState[id]?painState[id].vol:'').join(','));
-    const pc2=pickedPains.map(id=>{const s=painState[id];if(!s)return '';
-      if(id==='hire'&&s.salary&&s.salary!==100000)return 'hire:'+s.salary;
-      if((id==='lead'||id==='rec'||id==='retn')&&s.check&&s.check!==3000)return id+':'+s.check;
-      return '';}).filter(Boolean).join(',');
+    add('rr',pickedPains.map(id=>painState[id]?painState[id].resp:'').join(','));
+    const pr2=pickedPains.map(id=>{const s=painState[id];if(!s)return '';
+      const v=(id==='hire')?s.salary:s.price; return v&&v>0?(id==='hire'?'hire:'+v:id+':'+v):'';}).filter(Boolean).join(',');
+    if(pr2)add('pr',pr2);
+    const pc2=pickedPains.map(id=>{const s=painState[id];if(!s||!s.check||s.check===3000)return '';return id+':'+s.check;}).filter(Boolean).join(',');
     if(pc2)add('pc',pc2);
+    const pb2=pickedPains.map(id=>{const s=painState[id];if(!s||!s.contacts)return '';return id+':'+s.contacts;}).filter(Boolean).join(',');
+    if(pb2)add('pb',pb2);
     if(procOwner!=='none')add('pw',procOwner);
     if(procOwner==='none'&&supportTier==='office')add('pt','office');
   }
@@ -2570,10 +2583,11 @@ function restoreFromUrl(){
   if(pi){
     pickedPains=pi.split(',').filter(k=>PAINS[k]);
     pickedPains.forEach(id=>{ const s=painInit(id);
-      const sol=q.get('ps'); if(sol){ const arr=sol.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&PAINS[id].curSol.some(c=>c.id===arr[i]))s.sol=arr[i]; }
-      const vol=q.get('pv'); if(vol){ const arr=vol.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&PAINS[id].volSteps.some(v=>v.id===arr[i]))s.vol=arr[i]; }
+      const rr=q.get('rr'); if(rr){ const arr=rr.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&['human','sub','none'].includes(arr[i]))s.resp=arr[i]; }
+      const pr=q.get('pr'); if(pr){ const map={}; pr.split(',').forEach(p=>{const [id2,val]=p.split(':');map[id2]=+val;}); const v=map[id]||map.hire; if(v&&v>=0){ if(id==='hire')s.salary=v; else s.price=v; } }
+      const pc2=q.get('pc'); if(pc2){ pc2.split(',').forEach(p=>{const [id2,val]=p.split(':'); const st=painState[id2]; const n=+val; if(st&&n>=500) st.check=n;}); }
+      const pb2=q.get('pb'); if(pb2){ pb2.split(',').forEach(p=>{const [id2,val]=p.split(':'); const st=painState[id2]; const n=+val; if(st&&n>=20) st.contacts=n;}); }
     });
-    const pc2=q.get('pc'); if(pc2){ pc2.split(',').forEach(pair=>{ const [id,val]=pair.split(':'); const s=painState[id]; const n=+val; if(s&&n>=500) s.check=n; if(s&&id==='hire'&&n>=20000) s.salary=n; }); }
     const pw2=q.get('pw'); if(pw2&&['none','admin','own'].includes(pw2))procOwner=pw2;
     const pt2=q.get('pt'); if(pt2&&['base','office'].includes(pt2))supportTier=pt2;
     goals=goalsFromPains(); goal=goals[0]||null; tasks=deriveTasks();
@@ -2648,8 +2662,10 @@ function briefBody(terse,url,kind,lead){
   const SOL_SAY_T={none:'никто',hands:'руками',bot:'бот-подписка',staff:'ставка',vacancy:'вакансия',owner:'сам'};
   const VOL_SAY_T={v30:'до 30/д',v100:'~100/д',v300:'300+/д',b200:'база 200',b1000:'база 1К',b5000:'база 5К+',h10:'до 10ч',h30:'10–30ч',h60:'30–60ч',h5:'до 5ч',h15:'5–15ч',vac1:'1 вакансия',vac2:'2 вакансии'};
   if(pickedPains.length){
+    const RESP_SAY={human:'человек',sub:'подписка',none:'никто'};
     const pTxt=pickedPains.map(id=>{const s=painState[id];if(!s)return PAIN_SAY_T[id];
-      return (PAIN_SAY_T[id]||id)+' ('+(SOL_SAY_T[s.sol]||s.sol)+(VOL_SAY_T[s.vol]?', '+VOL_SAY_T[s.vol]:'')+')';}).join(' + ');
+      const v=(id==='hire')?s.salary:s.price;
+      return (PAIN_SAY_T[id]||id)+' ('+(RESP_SAY[s.resp]||s.resp)+(v?', '+(+v).toLocaleString('ru-RU')+' ₽/мес':'')+')';}).join(' + ');
     rows.push(['Боли',pTxt]);
     if(procOwner!=='none')rows.push(['Обслуживание',procOwner==='own'?'свой ИТ-человек':'админ/менеджер']);
     else rows.push(['Обслуживание','мы, '+(supportTier==='office'?'продуктовый офис':'базовая поддержка')]);
