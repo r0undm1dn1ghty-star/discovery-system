@@ -1882,22 +1882,22 @@ const ROLE_ORDER=['docs','leads','pm','risk','advice','unsure'];
    (незаплаченный найм). Ставки и подписки — только с источником и датой; выдуманных
    зарплат нет: «сотрудник руками» считается через ползунок ставки часа (час-линза). */
 const PAINS={
-  lead:{t:'Заявки теряются или висят',d:'обращения с сайтов, Авито, чатов — ответ и скрининг',
+  lead:{t:'Заявки теряются или висят',d:'обращения из каналов, где ты продаёшь — ответ и квалификация',
     goals:['leads','repeat'],benefit:'revenue',unit:'lead',
-    volSteps:[{id:'v30',label:'до 30 заявок в день',n:30},{id:'v100',label:'около 100 в день',n:100},{id:'v300',label:'300+ в день',n:300}],
+    volSteps:[{id:'v100',label:'до 100 обращений в месяц',n:100},{id:'v500',label:'около 500 в месяц',n:500},{id:'v1000',label:'1000+ в месяц',n:1000}],
     curSol:[
       {id:'none',label:'Никто — теряем заявки',base:0,note:'выгода = спасённая выручка (запись + неявки + возврат), считается, если хотя бы часть терялась'},
       {id:'hands',label:'Менеджер или админ руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
       {id:'bot',label:'Бот-подписка / агрегатор',base:3650,src:'Найми.ИИ, тариф 3 650 ₽/мес, замер 14.10.2026',note:'выгода = разница с подпиской'}],
     lead:'Заявки есть, дальше провал: ответ позже 15 минут остужает 30–50% лидов. Считаем не «скорость ответа», а записи: обращение → слот.'},
-  rec:{t:'Записи и напоминания',d:'слоты, неявки, подтверждения',
+  rec:{t:'Договорённости срываются',d:'клиент согласился — и пропал: без напоминания не приходит',
     goals:['remind'],benefit:'revenue',unit:'lead',
-    volSteps:[{id:'v30',label:'до 30 записей в день',n:30},{id:'v100',label:'около 100 в день',n:100},{id:'v300',label:'300+ в день',n:300}],
+    volSteps:[{id:'v100',label:'до 100 договорённостей в месяц',n:100},{id:'v500',label:'около 500 в месяц',n:500},{id:'v1000',label:'1000+ в месяц',n:1000}],
     curSol:[
       {id:'hands',label:'Админ напоминает руками',base:0,hourLens:true,note:'выгода = освобождённые часы по ставке'},
       {id:'bot',label:'Платформа записи (подписка)',base:2700,src:'beauty-платформы 1 490–3 890 ₽/мес, КАРТА-платформ, 30.11.2026',note:'выгода = разница с подпиской'},
       {id:'none',label:'Напоминаний нет — неявки',base:0,note:'неявки съедают 20–30% записей; выгода = спасённые слоты'}],
-    lead:'Неявка — самый дорогой разрыв: 20–30% записей. Напоминание и подтверждение дешевле каждого потерянного слота.'},
+    lead:'Договорённость без напоминания срывается — и срывается часто, у всех. Напоминание дешевле каждого потерянного клиента.'},
   retn:{t:'Старые клиенты не возвращаются',d:'база есть, касаний нет',
     goals:['repeat'],benefit:'revenue',unit:'base',
     volSteps:[{id:'b200',label:'база ~200 контактов',n:200},{id:'b1000',label:'~1 000 контактов',n:1000},{id:'b5000',label:'5 000+ контактов',n:5000}],
@@ -1929,7 +1929,10 @@ const PAINS={
     goals:['repeat','leads'],benefit:'hire',unit:'vacancy',
     volSteps:[{id:'vac1',label:'одна вакансия',n:1},{id:'vac2',label:'две вакансии',n:2}],
     curSol:[
-      {id:'vacancy',label:'Вакансия висит >3 недель',base:100000,salaryInput:true,src:'рекрутёр 80–120 тыс. ₽/мес, hh СПб, 27.11.2026 — дефолт 100 тыс., правь на зарплату своей вакансии',note:'выгода = незаплаченный найм: зарплата функции × доля закрытия агентом'},
+      {id:'vacancy',label:'Вакансия висит >3 недель',base:100000,salaryInput:true,
+       shareOpts:[{id:'s20',label:'Только учёт и переписку',v:0.2},{id:'s50',label:'Половину функции',v:0.5},{id:'s70',label:'Почти всё, кроме решений',v:0.7}],
+       src:'зарплата — из твоей вакансии, дефолт 100 тыс. (рекрутёр 80–120 тыс., hh СПб, 27.11.2026)',
+       note:'выгода = зарплата × доля, которую агент реально закроет — зависит от позиции'},
       {id:'owner',label:'Владелец тянет сам',base:0,hourLens:true,note:'выгода = часы владельца по его ставке'}],
     lead:'Не находишь человека — дыра закрывается агентом без найма: ни времени на подбор, ни зарплаты. Пока ищете — и чтобы искать меньше.'}
 };
@@ -1945,7 +1948,8 @@ function painInit(id){
   const P=PAINS[id]; if(!P||painState[id])return painState[id];
   painState[id]={sol:P.curSol[0].id, vol:P.volSteps[0].id,
     check:(P.unit==='lead'||P.unit==='base')?3000:null,
-    salary:(P.curSol[0].salaryInput?100000:null)};
+    salary:(P.curSol[0].salaryInput?100000:null),
+    share:(P.curSol[0].shareOpts?P.curSol[0].shareOpts[1].id:null)};
   return painState[id];
 }
 function painSet(id,patch){
@@ -1995,14 +1999,14 @@ function painBenefits(agentShare){
     const n=painVolN(id);
     const hoursOfPain=P.volSteps.some(v=>v.id[0]==='h')?n:(P.goals||[]).reduce((a,g)=>{const G=GOALS.find(x=>x.id===g);return a+(G?G.econ:0);},0);
     if(sol.hourLens){ res.ops+=hoursOfPain*share*rate; res.notes.push(id+':hands:'+Math.round(hoursOfPain*share)+'ч×'+rate); return; }
-    if(sol.salaryInput){ res.hire+=(s.salary||sol.base)*share; res.notes.push(id+':hire:'+(s.salary||sol.base)+'×'+share); return; }
+    if(sol.salaryInput){ const sh=(sol.shareOpts||[]).find(x=>x.id===s.share)||{v:0.5}; res.hire+=(s.salary||sol.base)*sh.v; res.notes.push(id+':hire:'+(s.salary||sol.base)+'×'+sh.v); return; }
     if(sol.id==='staff'){ res.ops+=30000; res.notes.push(id+':staff:30000 (нижняя граница 30–50 тыс., hh 27.11)'); return; }
     /* bot: агент заменяет подписку — консервативно только её цена, выручку не считаем */
     if(sol.id==='bot'){ res.ops+=sol.base; res.notes.push(id+':bot:'+sol.base); return; }
     if(sol.id==='none'){
       const check=s.check||3000;
-      if(id==='lead'){ const v=n*30*0.3*0.3*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (чек '+check+' — допущение, поправь; считаем, если заявки терялись)'); }
-      else if(id==='rec'){ const v=n*30*0.25*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (неявки 25% от записей, чек '+check+' — допущение)'); }
+      if(id==='lead'){ const v=n*0.3*0.3*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (обращений/мес ×30% остывших ×30% конверсия × чек/3; чек '+check+' — допущение, поправь; считаем, если часть терялась)'); }
+      else if(id==='rec'){ const v=n*0.25*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (договорённостей/мес ×25% срывов × чек/3; чек '+check+' — допущение)'); }
       else if(id==='retn'){ const v=n*0.05*check/3; res.revenue+=v; res.notes.push(id+':rev:'+Math.round(v)+' (5% базы × чек × маржа; база — по соглашению + NDA)'); }
       else { const v=hoursOfPain*share*rate; res.ops+=v; res.notes.push(id+':ops:'+Math.round(v)); }
     }
@@ -2076,7 +2080,10 @@ function renderPainCfg(){
     const vols=P.volSteps.map(v=>'<button type="button" class="opt '+(s.vol===v.id?'on':'')+'" onclick="painSet(\''+id+'\',{vol:\''+v.id+'\'})">'+v.label+'</button>').join('');
     const sol=P.curSol.find(x=>x.id===s.sol);
     let extra='';
-    if(sol&&sol.salaryInput)extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽/мес\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽/мес</p>';
+    if(sol&&sol.salaryInput){
+      extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽/мес\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽/мес</p>'
+        +(sol.shareOpts?'<div class="wz-l" style="margin-top:10px;font-weight:500;font-size:14px">Что из этой функции агент закроет?</div><div class="opts">'+sol.shareOpts.map(o=>'<button type="button" class="opt '+(s.share===o.id?'on':'')+'" onclick="painSet(\''+id+'\',{share:\''+o.id+'\'})">'+o.label+'</button>').join('')+'</div>':'');
+    }
     if(sol&&(sol.id==='none')&&(id==='lead'||id==='rec'||id==='retn'))extra='<input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">средний чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>'+(id==='retn'?'<p class="wz-note">База подключается по отдельному соглашению + NDA.</p>':'');
     return '<div class="pain-cfg" data-pain="'+id+'"><div class="wz-l">'+P.t+'<small>'+P.d+'</small></div>'
       +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Кто сейчас закрывает?</div>'
