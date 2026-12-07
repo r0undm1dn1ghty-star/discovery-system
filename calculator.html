@@ -736,8 +736,8 @@ footer p { margin: 2px 0; }
   <div class="wiz" id="wiz">
     <div class="wiz-bar">
       <nav class="wiz-progress" aria-label="Шаги расчёта">
-        <button type="button" class="wp act" data-step="1" onclick="goStep(1)"><i>01</i><span class="wt">Сценарий</span></button>
-        <button type="button" class="wp" data-step="2" onclick="goStep(2)"><i>02</i><span class="wt">Рутина</span></button>
+        <button type="button" class="wp act" data-step="1" onclick="goStep(1)"><i>01</i><span class="wt">Боли</span></button>
+        <button type="button" class="wp" data-step="2" onclick="goStep(2)"><i>02</i><span class="wt">Решения</span></button>
         <button type="button" class="wp" data-step="3" onclick="goStep(3)"><i>03</i><span class="wt">Обвязка</span></button>
         <button type="button" class="wp" data-step="4" onclick="goStep(4)"><i>04</i><span class="wt">Результат</span></button>
       </nav>
@@ -2031,6 +2031,7 @@ function setRole(k){
   goalsExpanded=false;
   /* рутина = объединение goals выбранных болей, без дублей */
   goals=goalsFromPains(); goal=goals[0]||null; tasks=deriveTasks();
+  if(!pickedPains.length){const bb=document.getElementById('benefitBox');if(bb)bb.style.display='none';}
   role=pickedPains[0]||null;
   renderRoleOpts(); renderPainCfg(); updateLive(); wizButtons();
   const R=PAINS[pickedPains[pickedPains.length-1]||k];
