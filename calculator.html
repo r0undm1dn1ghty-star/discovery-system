@@ -1966,6 +1966,10 @@ function painSet(id,patch){
   Object.assign(s,patch);
   /* смена ответственного подставляет типовую цену процесса (источник — в подсказке) */
   if(respChanged){ const d=(PAINS[id].priceDef&&PAINS[id].priceDef[patch.resp])||{}; s.price=d.price||0; }
+  /* тапы (смена ответственного/доли) перерисовывают карточку — иначе кнопка выглядит
+     мёртвой: state сменился, а цена и подсветка на экране старые (баг 07.12).
+     Ползунки не трогаем: перерендер рвёт драг, подпись обновляют их oninput-ы. */
+  if(patch.resp||patch.share){ if(typeof renderPainCfg==='function')renderPainCfg(); }
   painSyncLoad(); if(estimate())calculate();
 }
 /* Мост боль→нагрузка: обращения из цифры клиента (не анкета) */
