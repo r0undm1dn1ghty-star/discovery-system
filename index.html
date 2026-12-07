@@ -714,12 +714,18 @@ footer p { margin: 2px 0; }
 <div id="heroFx" aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0"></div>
 
 
+<style id="ds-rot">
+#heroStatic{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#heroRot{display:inline-block;vertical-align:top;min-height:calc(2*1.08em)}
+@keyframes dsRotBlink{50%{border-color:transparent}}
+#heroCaret.dsRotOn{animation:dsRotBlink 1.05s steps(1) infinite}
+</style>
 <div class="wrap">
 <div class="hero hero-split">
 <div class="hero-copy">
 
 <div class="kicker fx">личная рутина и команда до 30 · оплата рублями · критерии приёмки до старта</div>
-<h1 class="fx">Агент, которого<br><em>нельзя заблокировать</em></h1>
+<h1 class="fx">Агент, <span id="heroStatic">которого нельзя заблокировать</span><br><em aria-hidden="true"><span id="heroRot">которого нельзя заблокировать</span><span class="tw" id="heroCaret" hidden></span></em></h1>
 <p class="lede fx"><b>Нельзя заблокировать</b> — он живёт не в чужом аккаунте. <b>Внедрён — по чётким критериям приёмки</b>, а не по «вроде работает». <b>Не придётся менять через неделю</b> — всё у тебя: железо, ключи, данные.</p>
 <div class="cta fx">
 <a class="btn btn-p btn-fx" href="calculator.html"><span>Посчитать свою рутину</span></a>
@@ -1501,16 +1507,18 @@ if(QS||RED){document.documentElement.classList.add('static');}
 else{
   document.querySelectorAll('.fx').forEach(function(e,i){e.style.animationDelay=(i*90)+'ms';});
 }
-var words=['рутину заявок','разбор документов','утренние отчёты','ответы клиентам','сверку накладных'];
-var el=document.getElementById('tw');
-if(el&&!RED&&!QS){
+var words=['которого нельзя заблокировать','который ведёт заявки, отчёты и переписку','за которого отвечает человек','который окупается с первого месяца','который не закончится пилотом'];
+var el=document.getElementById('heroRot'),caret=document.getElementById('heroCaret');
+if(el&&caret&&!RED&&!QS){
+el.setAttribute('aria-hidden','true');
+caret.hidden=false;caret.classList.add('dsRotOn');
 var wi=0,ci=words[0].length,mode='hold';el.textContent=words[0];
 setTimeout(function tick(){
-if(mode==='hold'){mode='del';setTimeout(tick,950);return;}
-if(mode==='del'){ci--;el.textContent=words[wi].slice(0,ci);if(ci<=0){mode='type';wi=(wi+1)%words.length;setTimeout(tick,50);}else{setTimeout(tick,90);}return;}
+if(mode==='hold'){mode='del';setTimeout(tick,1500);return;}
+if(mode==='del'){ci--;el.textContent=words[wi].slice(0,ci);if(ci<=0){mode='type';wi=(wi+1)%words.length;setTimeout(tick,60);}else{setTimeout(tick,70);}return;}
 ci++;el.textContent=words[wi].slice(0,ci);
-if(ci>=words[wi].length){mode='hold';setTimeout(tick,950);}else{setTimeout(tick,95);}
-},2600);
+if(ci>=words[wi].length){mode='hold';setTimeout(tick,1500);}else{setTimeout(tick,70);}
+},1600);
 }})();
 /* ── рутина в рублях: масштабы, sessionStorage ds_persona ── */
 (function(){
