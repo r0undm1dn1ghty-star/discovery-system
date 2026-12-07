@@ -636,6 +636,13 @@ header.nav nav{font-size:14px!important;gap:24px!important;margin-left:auto!impo
 .opts>*:last-child:nth-child(odd){grid-column:1/-1!important}
 /* держим две колонки: последний нечётный элемент растягивается на всю ширину — дыры нет */
 .opts>*,.tasks>*,.conns>*{height:100%!important}
+/* ── подсветка выбора в pain-шаге и обвязке: .on был без стиля — кнопки выглядели мёртвыми ── */
+.opts .opt.on{border-color:var(--primary)!important;background:var(--primary-dim)!important;box-shadow:0 0 0 2px var(--primary) inset!important;color:var(--primary-l);font-weight:600}
+.opts .opt em{display:block;margin-top:6px;font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+.pain-cfg{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--panel)}
+.pain-cfg>.wz-l{font-weight:600;font-size:15px}
+.pain-cfg>.wz-l small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.pain-cfg .opts{margin-top:10px!important}
 
 /* ── прогресс шагов на всю ширину карточки ── */
 .wiz-progress{width:100%!important;justify-content:space-between!important;gap:8px!important}
@@ -1247,7 +1254,12 @@ function renderCards(){
   const roleGoals=(ROLES[role]&&ROLES[role].goals)||[];
   const list=goalsExpanded?GOALS:GOALS.filter(g=>roleGoals.includes(g.id)||goals.includes(g.id));
   const go=document.getElementById('goalOpts');
-  if(go)go.innerHTML=list.map(g=>`<div class="opt ${goals.includes(g.id)?'selected':''}" onclick="toggleGoal('${g.id}')">${ic(g.ic)}<div class="body"><div class="t">${g.t}</div><div class="d">${g.d}</div><div class="tag">от ${days(g.econ)}</div></div></div>`).join('');
+  if(go){
+    /* pain-first: в goalOpts живут конфигурации болей, а не рутина старой воронки —
+       иначе клиент по ссылке видит чужие процессы (жалоба 06.12) */
+    if(typeof pickedPains!=='undefined'&&pickedPains.length&&typeof renderPainCfg==='function')renderPainCfg();
+    else go.innerHTML=list.map(g=>`<div class="opt ${goals.includes(g.id)?'selected':''}" onclick="toggleGoal('${g.id}')">${ic(g.ic)}<div class="body"><div class="t">${g.t}</div><div class="d">${g.d}</div><div class="tag">от ${days(g.econ)}</div></div></div>`);
+  }
   const gm=document.getElementById('goalMoreBtn');
   if(gm)gm.style.display=(showAllGoals||list.length>=GOALS.length)?'none':'';
   var to=document.getElementById('taskOpts'); if(to)to.innerHTML=TASKS.map(t=>`<div class="task ${tasks.includes(t.id)?'selected':''}" onclick="toggleTask('${t.id}')">${ic(t.ic)}<div class="body"><div class="t">${t.label}</div><div class="d">${t.d}</div><div class="econ">до ${days(t.econ)}</div></div></div>`).join('');
@@ -2060,25 +2072,23 @@ function renderPainCfg(){
   if(!pickedPains.length){el.innerHTML='';return;}
   el.innerHTML=pickedPains.map(id=>{
     const P=PAINS[id],s=painState[id]; if(!s)return '';
-    const sols=P.curSol.map(c=>'<button type="button" class="opt '+(s.sol===c.id?'on':'')+'" onclick="painSet(\''+id+'\',{sol:\''+c.id+'\'})">'+c.label+(c.base?'<em>~'+c.base.toLocaleString('ru-RU')+' ₽/мес</em>':'')+'</button>').join('');
+    const sols=P.curSol.map(c=>'<button type="button" class="opt '+(s.sol===c.id?'on':'')+'" onclick="painSet(\''+id+'\',{sol:\''+c.id+'\'})">'+c.label+(c.base?'<em>~'+c.base.toLocaleString('ru-RU')+' ₽/мес сейчас</em>':'')+'</button>').join('');
     const vols=P.volSteps.map(v=>'<button type="button" class="opt '+(s.vol===v.id?'on':'')+'" onclick="painSet(\''+id+'\',{vol:\''+v.id+'\'})">'+v.label+'</button>').join('');
     const sol=P.curSol.find(x=>x.id===s.sol);
     let extra='';
-    if(sol&&sol.hourLens)extra='<p class="wz-note">Выгода посчитается по часам и ставке — ползунок ставки на финале.</p>';
-    if(sol&&sol.salaryInput)extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽ — правь ползунком. Дефолт: рекрутёр 80–120 тыс. ₽ (hh СПб, 27.11.2026).\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽ — правь ползунком. Дефолт: рекрутёр 80–120 тыс. ₽ (hh СПб, 27.11.2026).</p>';
-    if(sol&&(sol.id==='none')&&(id==='lead'||id==='rec'||id==='retn'))extra='<div class="wz-l" style="margin-top:8px">Средний чек клиента <small>допущение 3 000 ₽ — поправь</small></div><input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>'+(id==='retn'?'<p class="wz-note">Подключение базы — отдельное соглашение + NDA; пилот начинается с обращений.</p>':'');
-    const cur=P.curSol.find(x=>x.id===s.sol);
-    return '<div class="wz-group pain-cfg" data-pain="'+id+'"><div class="wz-l">'+P.t+'<small>'+P.d+'</small></div>'
+    if(sol&&sol.salaryInput)extra='<input type="range" min="20000" max="300000" step="5000" value="'+(s.salary||sol.base)+'" style="width:100%" aria-label="Зарплата функции" oninput="painSet(\''+id+'\',{salary:+this.value});document.getElementById(\'salVal'+id+'\').textContent=\'зарплата: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽/мес\'"><p class="wz-note" id="salVal'+id+'">зарплата: '+(s.salary||sol.base).toLocaleString('ru-RU')+' ₽/мес</p>';
+    if(sol&&(sol.id==='none')&&(id==='lead'||id==='rec'||id==='retn'))extra='<input type="range" min="500" max="300000" step="500" value="'+(s.check||3000)+'" style="width:100%" aria-label="Средний чек, ₽" oninput="painSet(\''+id+'\',{check:+this.value});document.getElementById(\'checkVal'+id+'\').textContent=\'чек: \'+(+this.value).toLocaleString(\'ru-RU\')+\' ₽\'"><p class="wz-note" id="checkVal'+id+'">средний чек: '+(s.check||3000).toLocaleString('ru-RU')+' ₽</p>'+(id==='retn'?'<p class="wz-note">База подключается по отдельному соглашению + NDA.</p>':'');
+    return '<div class="pain-cfg" data-pain="'+id+'"><div class="wz-l">'+P.t+'<small>'+P.d+'</small></div>'
+      +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Кто сейчас закрывает?</div>'
       +'<div class="opts big">'+sols+'</div>'
-      +(cur&&cur.note?'<p class="wz-note">'+cur.note+'</p>':'')
-      +'<div class="wz-l" style="margin-top:8px">Объём</div><div class="opts">'+vols+'</div>'+extra+'</div>';
+      +'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Сколько в день?</div>'
+      +'<div class="opts">'+vols+'</div>'+extra+'</div>';
   }).join('')
-  +'<div class="wz-group"><div class="wz-l">Кто будет за агентом следить <small>главный риск владения — проговорить его сейчас</small></div>'
-  +'<div class="opts">'+[['none','Никто — обслуживаем мы','цена в счёте, агент в рабочем состоянии'],['admin','Админ или менеджер','обучим, следит по инструкции'],['own','Свой ИТ-человек','дешевле, но риск на нём']].map(o=>'<button type="button" class="opt '+(procOwner===o[0]?'on':'')+'" onclick="setProcOwner(\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>').join('')+'</div>'
-  +(procOwner==='none'?'<div class="wz-l" style="margin-top:8px">Тариф поддержки</div><div class="opts">'
-    +'<button type="button" class="opt '+(supportTier==='base'?'on':'')+'" onclick="setSupportTier(\'base\')">Базовая поддержка<em>20 000 ₽ физ/самозанятый · 40 000 ₽ ИП/ООО</em></button>'
-    +'<button type="button" class="opt '+(supportTier==='office'?'on':'')+'" onclick="setSupportTier(\'office\')">Продуктовый офис<em>60 000 ₽/мес · ведение агентов в работе</em></button></div>'
-    +'<p class="wz-note">Агент без присмотра деградирует — поддержка держит его в рабочем состоянии. Цены — прайс 20.11.2026.</p>':'')
+  +'<div class="pain-cfg"><div class="wz-l">Кто следит за агентом? <small>агент без присмотра деградирует</small></div>'
+  +'<div class="opts">'+[['none','Никто — следите вы','обслуживаем мы, добавка в счёте'],['admin','Админ','обучим, следит по инструкции'],['own','Свой ИТ','дешевле, риск на нём']].map(o=>'<button type="button" class="opt '+(procOwner===o[0]?'on':'')+'" onclick="setProcOwner(\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>').join('')+'</div>'
+  +(procOwner==='none'?'<div class="wz-l" style="margin-top:12px;font-weight:500;font-size:14px">Если наша поддержка</div><div class="opts">'
+    +'<button type="button" class="opt '+(supportTier==='base'?'on':'')+'" onclick="setSupportTier(\'base\')">Базовая<em>20 000 ₽ физ/самозанятый · 40 000 ₽ ИП/ООО в месяц</em></button>'
+    +'<button type="button" class="opt '+(supportTier==='office'?'on':'')+'" onclick="setSupportTier(\'office\')">Продуктовый офис<em>60 000 ₽/мес · ведём агентов в работе</em></button></div>':'')
   +'</div>';
   const mb=document.getElementById('goalMoreBtn'); if(mb)mb.style.display='none';
   const gm=document.getElementById('goalMeta'); if(gm)gm.style.display='none';
