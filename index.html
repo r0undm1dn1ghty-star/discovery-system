@@ -270,17 +270,12 @@ footer a:hover{text-decoration:underline}
   .msvg [data-d],.msvg [data-p],.msvg .grow{transition:none}
 }
 
-/* ── герой: текст слева, витрина телеграм-чатов справа ── */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(24px,4vw,54px);
- max-width:1060px;align-items:center;min-height:min(calc(100svh - 56px),820px);padding:24px 0}
+/* ── герой: одна колонка, воздух ── */
 .hero-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .hero h1{font-size:var(--fs-h1)}
 @media(max-width:980px){
- .hero{grid-template-columns:1fr;min-height:0;padding:24px 0 26px;gap:16px}
- .showcase{margin-top:4px}
- .showcase .vw-stage{height:auto;min-height:452px}
+ .hero{min-height:0;padding:24px 0 26px;gap:16px}
 }
-@media(max-width:420px){ .showcase .vw-card{width:268px;margin-left:-134px} }
 
 .pseg{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair);
  font:400 15px/1.5 var(--mono);color:var(--meta)}
@@ -460,78 +455,7 @@ footer.site-foot .sf-legal a:hover{text-decoration:underline}
   footer.site-foot .sf-legal span{padding-block:4px}
 }
 </style>
-<style id="hero-showcase">
-.hero.hero-split{display:grid!important;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,54px);
- max-width:1060px!important;align-items:center;min-height:min(calc(100svh - 56px),820px);padding:24px 0}
-.hero.hero-split .hero-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.hero.hero-split h1{font-size:var(--fs-h1)}
-.hero.hero-split .lede{max-width:46ch}
-
-/* ── витрина: одно окно, настоящий телеграм, без соседей ── */
-.showcase{position:relative}
-.showcase .vw-stage{position:relative;height:auto;min-height:452px;touch-action:pan-y;cursor:grab;overflow:hidden}
-.showcase .vw-stage.drag{cursor:grabbing}
-.showcase .vw-card{width:300px;margin:0 auto;background:#17212b;border:1px solid rgba(255,255,255,.13);
- border-radius:14px;overflow:hidden;box-shadow:0 20px 46px rgba(6,12,26,.5);display:none}
-.showcase .vw-card.on{display:block;animation:vwIn .26s cubic-bezier(.3,.7,.2,1) both}
-@keyframes vwIn{from{opacity:0;transform:translateX(var(--from,26px))}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.showcase .vw-card.on{animation:none}}
-
-.tg-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#17212b;border-bottom:1px solid rgba(255,255,255,.07)}
-.tg-back{color:#7d8fa5;font-size:19px;line-height:1;margin-right:-1px}
-.tg-ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,var(--ds-peri),#5b6dc4);
- display:grid;place-items:center;font:600 15px/1 var(--sans);color:var(--ds-ink);flex:0 0 auto}
-.tg-who{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tg-who b{font:600 15px/1.1 var(--sans);color:#eef2fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tg-who i{font:400 14px/1 var(--mono);color:var(--ds-peri);font-style:normal}
-.tg-ico{margin-left:auto;color:#7d8fa5;font-size:17px;line-height:1}
-.tg-body{background:#0e1621;padding:12px 10px 6px;display:flex;flex-direction:column;gap:8px;height:290px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-.tg-body::-webkit-scrollbar{display:none}
-.tg-day{align-self:center;font:500 14px/1 var(--mono);color:#9fb0c4;background:rgba(255,255,255,.06);
- padding:4px 9px;border-radius:8px;margin-bottom:2px}
-.tg-in,.tg-out{position:relative;max-width:86%;padding:8px 10px 7px;border-radius:12px;
- font:400 14.5px/1.42 var(--sans);color:#eef2fb}
-.tg-in{background:#182533;align-self:flex-start;border-bottom-left-radius:5px}
-.tg-in::after{content:'';position:absolute;left:-5px;bottom:0;width:10px;height:10px;background:#182533;
- clip-path:polygon(100% 0,100% 100%,0 100%)}
-.tg-out{background:#2b5278;align-self:flex-end;border-bottom-right-radius:5px}
-.tg-out::after{content:'';position:absolute;right:-5px;bottom:0;width:10px;height:10px;background:#2b5278;
- clip-path:polygon(0 0,0 100%,100% 100%)}
-.tg-out.sm{padding-bottom:8px}
-.tg-tm{display:block;text-align:right;font:400 12px/1 var(--mono);color:#a8c6e6;margin-top:4px;opacity:.9}
-.tg-tm .ok{color:#8fd0ff;font-style:normal;letter-spacing:-2px}
-.tg-doc{display:flex;gap:8px;align-items:flex-start;background:#182533;border-radius:10px;padding:8px 10px;border-left:3px solid var(--ds-peri)}
-.tg-doc.warn{border-left-color:#ffb26b}
-.tg-pdf{font:600 12px/1 var(--mono);color:var(--ds-ink);background:var(--ds-peri);border-radius:5px;padding:4px 6px;flex:0 0 auto}
-.tg-doc.warn .tg-pdf{background:#ffb26b}
-.tg-doc span{display:flex;flex-direction:column;gap:4px}
-.tg-doc b{font:600 14.5px/1.2 var(--sans);color:#eef2fb}
-.tg-doc i{font:400 13.5px/1.3 var(--mono);color:#a8b6c8;font-style:normal}
-.tg-funnel{display:grid;gap:8px}
-.tg-funnel i{display:flex;align-items:center;justify-content:space-between;width:var(--w);height:24px;border-radius:5px;
- background:linear-gradient(90deg,rgba(143,168,255,.92),rgba(143,168,255,.34));padding:0 8px;font-style:normal}
-.tg-funnel b{font:600 14px/1 var(--mono);color:var(--ds-ink)}
-.tg-funnel i{font:500 13.5px/1 var(--mono);color:#12203a}
-.tg-check{display:grid;gap:4px;background:#182533;border-radius:10px;padding:8px}
-.tg-check span{font:400 14px/1.3 var(--mono);color:#9fe0b8}
-.tg-kb{display:grid;gap:8px;padding:0 10px 10px;background:#0e1621}
-.tg-kb button{width:100%;border:1px solid rgba(143,168,255,.35);background:rgba(143,168,255,.12);color:#b9c9ff;
- border-radius:9px;padding:8px 8px;font:500 14.5px/1 var(--sans);cursor:pointer}
-.tg-kb button:hover{background:rgba(143,168,255,.2)}
-.tg-input{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#17212b;border-top:1px solid rgba(255,255,255,.07)}
-.tg-clip{color:#7d8fa5;font-size:15px;line-height:1}
-.tg-field{flex:1;font:400 14px/1 var(--sans);color:#7d8fa5;background:#0e1621;border-radius:999px;padding:8px 12px}
-.tg-send{color:var(--ds-peri);font-size:15px;line-height:1}
-.vw-hint{text-align:center;font:400 14px/1.4 var(--mono);color:#b9c1d6;margin-top:8px}
-.vw-dots{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.vw-dots i{width:6px;height:6px;border-radius:50%;background:rgba(238,242,251,.28);transition:background .2s}
-.vw-dots i.on{background:var(--ds-peri)}
-@media(max-width:980px){
- .hero.hero-split{grid-template-columns:1fr!important;min-height:0;padding:24px 0 26px;gap:16px}
- .showcase .vw-stage{height:auto;min-height:452px}
-}
-@media(max-width:420px){ .showcase .vw-card{width:288px} }
-
+<style id="hero-fx">
 /* ── отклик на нажатие: кнопка отвечает в момент касания, а не после клика ── */
 .btn,
 button,
@@ -717,15 +641,13 @@ footer p { margin: 2px 0; }
 <style id="ds-rot">
 #heroStatic{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #heroRot{display:inline-block;vertical-align:top;min-height:calc(2*1.08em)}
-@keyframes dsRotBlink{50%{border-color:transparent}}
-#heroCaret.dsRotOn{animation:dsRotBlink 1.05s steps(1) infinite}
 </style>
 <div class="wrap">
-<div class="hero hero-split">
+<div class="hero">
 <div class="hero-copy">
 
 <div class="kicker fx">личная рутина и команда до 30 · оплата рублями · критерии приёмки до старта</div>
-<h1 class="fx">Агент, <span id="heroStatic">которого нельзя заблокировать</span><br><em aria-hidden="true"><span id="heroRot">которого нельзя заблокировать</span><span class="tw" id="heroCaret" hidden></span></em></h1>
+<h1 class="fx">Агент, <span id="heroStatic">которого нельзя заблокировать</span><br><em aria-hidden="true"><span id="heroRot">которого нельзя заблокировать</span></em></h1>
 <p class="lede fx"><b>Нельзя заблокировать</b> — он живёт не в чужом аккаунте. <b>Внедрён — по чётким критериям приёмки</b>, а не по «вроде работает». <b>Не придётся менять через неделю</b> — всё у тебя: железо, ключи, данные.</p>
 <div class="cta fx">
 <a class="btn btn-p btn-fx" href="calculator.html"><span>Посчитать свою рутину</span></a>
@@ -737,155 +659,6 @@ footer p { margin: 2px 0; }
 <span>оплата рублями · VPN только на шаге ключа</span>
 <span>критерии приёмки — до старта</span>
 </div></div>
-<div class="showcase" id="showcase">
-  <div class="vw-stage" id="vwStage"></div>
-<script>
-(function(){
-  var S = 
-[
-{name:'Агент заявок', day:'Вторник · 23:47', steps:[
- {in:['Здравствуйте! Нужен монтаж. Сколько стоит и когда сможете приехать?'],
-  b:['Узнай цену', 'Запиши меня']},
- {out:['Здравствуйте! Я агент бригады, отвечаю и ночью. Монтаж под ключ — 18 400 ₽. Уточню: квартира или офис?'],
-  b:['Квартира, 42 м²','Офис, 60 м²']},
- {in:['Квартира, 42 м²'],
-  out:['Понял: квартира, 42 м². Свободно в четверг в 10:00 и в пятницу в 15:00. Какое окно удобнее?'],
-  b:['Четверг 10:00','Пятница 15:00']},
- {in:['Четверг 10:00 подходит'],
-  out:['Записал: четверг, 10:00. Смета 18 400 ₽ уже в карточке заявки. Напомню в среду вечером и за час до выезда.'],
-  chip:'Заявка №184 создана'}
-]},
-{name:'Агент-бухгалтер', day:'Сверка · 09:12', steps:[
- {in:['Проверь счёт от поставщика, сумма кажется не та.'],
-  b:['Прикрепи счёт']},
- {out:['Здравствуйте! Присылайте счёт — сверю с договором и предыдущими поставками.'],
-  doc:['Счёт №1847','в договоре — 42 000 ₽','в счёте — 46 800 ₽'],
-  b:['Сверь','Сверь и напиши поставщику']},
- {out:['Сверил: расхождение 4 800 ₽. В договоре доставки нет, в счёте она появилась отдельной строкой.'],
-  b:['Напиши поставщику','Это доставка, всё верно']},
- {out:['Письмо готово: прошу убрать доставку или выставить её отдельным счётом. Отправил, ответ придёт в этот чат.'],
-  chip:'Письмо отправлено'}
-]},
-{name:'Агент-лиды', day:'Прогон · 12:40', steps:[
- {in:['Кому сейчас нужен монтаж в Екатеринбурге?'],
-  b:['Собери за сутки']},
- {out:['Здравствуйте! Я ночной агент по заявкам. Прошёл 14 досок и 8 чатов: 100 объявлений, 20 похожи на горячие, 7 с реальным поводом.'],
-  funnel:[['100','холодных'],['20','горячих'],['7','наши']],
-  b:['Покажи 7','Только контакты']},
- {out:['У семи есть повод: открыли филиал, сменили подрядчика, ищут монтажника. К каждому — строка, почему пишем именно им.'],
-  b:['Открой письма','Отложи до утра']},
- {out:['Семь писем готовы: персональный повод в первой строке. Черновики лежат в этом чате, отправка — по твоему слову.'],
-  chip:'7 писем в черновиках'}
-]},
-{name:'Агент-проджект', day:'Утро · 09:00', steps:[
- {in:['Что по проектам на сегодня?'],
-  b:['Покажи сводку']},
- {out:['Доброе утро. Три проекта: два идут по плану, один отстаёт на два дня. Климов тянет оплату 11 дней, у Смирновой просрочен макет.'],
-  b:['Что делать с Климовым?','Кому написать по макету?']},
- {out:['Черновик Климову: напоминание об оплате со ссылкой на акт. Смирновой — запрос макета до пятницы. Оба готовы к отправке.'],
-  b:['Отправь оба','Только Климову']},
- {out:['Отправил. Задачи созданы, сроки в календаре. Завтра в 09:00 пришлю новую сводку.'],
-  chip:'2 задачи поставлены'}
-]},
-{name:'Агент-риск', day:'Проверка · 14:20', steps:[
- {in:['Проверь контрагента перед предоплатой.'],
-  b:['Проверь по ИНН']},
- {out:['Здравствуйте! Проверяю: реестры, суды, залоги, смена директора за год. Нужен ИНН или название.'],
-  b:['ИНН из договора','Пришлю позже']},
- {out:['Нашёл три сигнала: смена директора 2 месяца назад, два суда на 1,2 млн ₽, залог на оборудование. Предоплату лучше не платить.'],
-  b:['Что предложишь взамен?','Понял, отказ']},
- {out:['Предложение: оплата по этапам, первый — после поставки партии. Черновик письма и выписка по сигналам — в этом чате.'],
-  chip:'Выписка готова'}
-]},
-{name:'Агент-советник', day:'Решение · 18:05', steps:[
- {in:['Брать клиента на 300 тысяч, если он просит отсрочку 60 дней?'],
-  b:['Посчитай']},
- {out:['Считаю по твоим цифрам: маржа 22%, отсрочка 60 дней, средний платёж 300 тысяч. При такой отсрочке кассовый разрыв — 66 тысяч на цикл.'],
-  b:['Где узкое место?','Что если 45 дней?']},
- {out:['Узкое место — не маржа, а касса: два клиента с отсрочкой одновременно вымывают оборотку. При 45 днях разрыв падает до 33 тысяч.'],
-  b:['Дай формулировку для клиента']},
- {out:['Формулировка: «Работаем с отсрочкой 45 дней; при 60 — предоплата 30%». Три варианта письма — в чате.'],
-  chip:'3 варианта готовы'}
-]},
-{name:'Агент-документы', day:'Документы за неделю', steps:[
- {in:['Проверь документы за неделю, что подписывать?'],
-  b:['Проверь 12']},
- {out:['Здравствуйте! Проверил 12 документов: реквизиты сверены, суммы сходятся, подписанты в праве. Один вернулся с ошибкой в дате.'],
-  check:['реквизиты сверены','суммы сходятся','подписант в праве','дублей нет'],
-  b:['Покажи ошибку','Отправь на подпись']},
- {out:['Ошибка в счёте №1890: дата 03.09 вместо 03.11. Исправление ушло поставщику, документ вернётся в подпись после ответа.'],
-  b:['Отправь остальные']},
- {out:['11 документов отправлены на подпись. Один ждёт исправления. Итог пришлю, когда вернётся.'],
-  chip:'11 из 12 подписаны'}
-]}
-];
-  var lastPick=[];
-  var stage = document.getElementById('vwStage');
-  if(!stage) return;
-  S.forEach(function(scr, ci){
-    var card = document.createElement('div');
-    card.className='vw-card'; card.setAttribute('data-i', ci); card.setAttribute('aria-label', scr.name);
-    card.innerHTML = '<div class="tg-top"><span class="tg-back">‹</span><span class="tg-ava">'+scr.name.replace(/[^А-Яа-яA-Za-z]/g,'').slice(0,1).toLowerCase()+'</span>'+
-      '<span class="tg-who"><b>'+scr.name+'</b><i>бот</i></span><span class="tg-ico">⋮</span></div>'+
-      '<div class="tg-body"><div class="tg-day">'+scr.day+'</div></div>'+
-      '<div class="tg-kb" hidden></div>'+
-      '<div class="tg-input"><span class="tg-clip">📎</span><span class="tg-field">Сообщение</span><span class="tg-send">➤</span></div>';
-    var body=card.querySelector('.tg-body'), kb=card.querySelector('.tg-kb');
-    function msg(html, cls){
-      var d=document.createElement('div'); d.className=cls; d.innerHTML=html; body.appendChild(d); body.scrollTop=body.scrollHeight;
-    }
-    /* время в чате идёт от времени сцены, а не от часов посетителя:
-       иначе под «Вторник · 23:47» висело бы 17:23 */
-    var tm=/·\s*(\d{1,2}):(\d{2})/.exec(scr.day||''), base=tm?(+tm[1])*60+(+tm[2]):9*60, tick=0;
-    function time(){
-      var total=base+(tick++), h=Math.floor(total/60)%24, m=total%60;
-      return ('0'+h).slice(-2)+':'+('0'+m).slice(-2);
-    }
-    function render(step){
-      /* если человек выбрал другую кнопку, чат не должен отвечать за него другое:
-         подставляем его настоящий текст вместо заготовленного и переносим его в ответ агента */
-      var pick=lastPick[ci];
-      function align(t){
-        if(!pick||!step.in||!step.in[0]) return t;
-        var needle=String(step.in[0]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-        return t.replace(new RegExp(needle,'gi'), pick);
-      }
-      var lines=(step.in||[]).map(function(t,i){ return (i===0&&pick)?pick:t; });
-      if(pick&&!lines.length) lines=[pick];
-      lines.forEach(function(t){ msg(t+'<span class="tg-tm">'+time()+' <i class="ok">✓✓</i></span>','tg-out'); });
-      if(step.doc){ msg('<span class="tg-pdf">PDF</span><span><b>'+step.doc[0]+'</b><i>'+step.doc[1]+'</i><i>'+step.doc[2]+'</i></span>','tg-doc'); }
-      if(step.funnel){ msg(step.funnel.map(function(f){return '<i><b>'+f[0]+'</b> '+f[1]+'</i>';}).join(''),'tg-funnel'); }
-      if(step.check){ msg(step.check.map(function(c){return '<span>✓ '+c+'</span>';}).join(''),'tg-check'); }
-      (step.out||[]).forEach(function(t){ msg(align(t)+'<span class="tg-tm">'+time()+'</span>','tg-in'); });
-      if(step.chip){ msg('<b>'+align(step.chip)+'</b>','tg-chip'); }
-      kb.innerHTML=''; 
-      if(step.b && step.b.length){
-        kb.hidden=false;
-        step.b.forEach(function(label,idx){
-          var b=document.createElement('button'); b.type='button'; b.textContent=label;
-          b.addEventListener('click', function(){
-            kb.querySelectorAll('button').forEach(function(x){x.disabled=true;});
-            advance(label);
-          });
-          kb.appendChild(b);
-        });
-      } else { kb.hidden=true; }
-    }
-    var queue = scr.steps.slice(), current=0;
-    function advance(label){
-      lastPick[ci]=label;
-      /* реплику в чат выводит render() — ровно один раз и ровно тем текстом,
-         который человек выбрал; здесь только фиксируем выбор */
-      current++;
-      if(current < queue.length){ render(queue[current]); }
-    }
-    render(queue[0]);
-    stage.appendChild(card);
-  });
-})();
-</script>
-  <div class="vw-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</div>
 </div>
 </div>
 </div>
@@ -1508,10 +1281,9 @@ else{
   document.querySelectorAll('.fx').forEach(function(e,i){e.style.animationDelay=(i*90)+'ms';});
 }
 var words=['которого нельзя заблокировать','который ведёт заявки, отчёты и переписку','за которого отвечает человек','который окупается с первого месяца','который не закончится пилотом'];
-var el=document.getElementById('heroRot'),caret=document.getElementById('heroCaret');
-if(el&&caret&&!RED&&!QS){
+var el=document.getElementById('heroRot');
+if(el&&!RED&&!QS){
 el.setAttribute('aria-hidden','true');
-caret.hidden=false;caret.classList.add('dsRotOn');
 var wi=0,ci=words[0].length,mode='hold';el.textContent=words[0];
 setTimeout(function tick(){
 if(mode==='hold'){mode='del';setTimeout(tick,1500);return;}
@@ -1691,67 +1463,6 @@ document.querySelectorAll('.msvg').forEach(function(s){io.observe(s);});
 })();
 </script>
 <script src="ds-mnav.js?v=20261125a" defer></script>
-<script>
-/* витрина: одно окно, листается по кругу */
-(function(){
-  var st=document.querySelector('.vw-stage'); if(!st) return;
-  var cards=[].slice.call(st.querySelectorAll('.vw-card'));
-  var dots=[].slice.call(document.querySelectorAll('.vw-dots i'));
-  var n=cards.length, i=0, down=false, x0=0, dx=0, lock=0;
-
-  function paint(){ dots.forEach(function(d,j){ d.classList.toggle('on', j===i); }); }
-  function show(k, from){
-    i=((k % n) + n) % n;                       /* закольцовка в обе стороны */
-    cards.forEach(function(c,j){ c.classList.toggle('on', j===i); });
-    if(from!==undefined) cards[i].style.setProperty('--from', (from>0?26:-26)+'px');
-    paint();
-  }
-  function clear(){ cards.forEach(function(c){ c.style.transition=''; c.style.transform=''; c.style.opacity=''; }); }
-  show(0);
-
-  st.addEventListener('pointerdown', function(e){
-    if(e.target.closest('button')) return;
-    if(Date.now()<lock) return;
-    down=true; dx=0; v=0; lastX=e.clientX; lastT=0; x0=e.clientX; st.classList.add('drag');
-    if(st.setPointerCapture) st.setPointerCapture(e.pointerId);
-  });
-  st.addEventListener('pointermove', function(e){
-    if(!down) return;
-    var now=performance.now();
-    if(lastT){ var dt=(now-lastT)/1000; if(dt>0) v=(e.clientX-lastX)/dt; }
-    lastX=e.clientX; lastT=now;
-    dx=e.clientX-x0;
-    var c=cards[i];
-    c.style.transform='translateX('+(dx*0.32)+'px)';
-    c.style.opacity=String(Math.max(.4, 1-Math.abs(dx)/520));
-  });
-  /* доводка по инерции: считаем скорость и проецируем, куда жест летит */
-  var lastX=0, lastT=0, v=0;
-  function finish(){
-    if(!down) return;
-    down=false; st.classList.remove('drag');
-    var projected=dx + v*0.18;              /* позиция, куда «долетит» палец */
-    var far=Math.abs(projected)>70 || Math.abs(dx)>55;
-    if(!far){ c0(); return; }
-    var dir=projected<0?1:-1, c=cards[i];
-    var dur=Math.min(260, Math.max(140, 200 - Math.abs(v)*90));
-    c.style.transition='transform '+dur+'ms cubic-bezier(.22,.61,.36,1), opacity '+dur+'ms ease';
-    c.style.transform='translateX('+(dir*-46)+'px)'; c.style.opacity='0';
-    setTimeout(function(){ c0(); i0(i+dir, dir); },dur);
-    dx=0; v=0;
-  }
-  function c0(){ cards.forEach(function(c){ c.style.transition=''; c.style.transform=''; c.style.opacity=''; }); dx=0; v=0; }
-  function i0(k,from){ show(k,from); }
-  st.addEventListener('pointerup', finish);
-  st.addEventListener('pointercancel', finish);
-  document.addEventListener('keydown', function(e){
-    if(e.key==='ArrowLeft'){ clear(); show(i-1,-1); }
-    if(e.key==='ArrowRight'){ clear(); show(i+1,1); }
-  });
-  /* хук для проверки логики без синтетических касаний */
-  window.__vw={next:function(d){ clear(); show(i+d,d); }, index:function(){ return i; }, count:function(){ return n; }};
-})();
-</script>
 
 <script>
 /* данные арки: новейший кейс первым (антихронология) */
