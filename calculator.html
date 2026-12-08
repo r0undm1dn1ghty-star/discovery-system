@@ -2544,7 +2544,8 @@ function briefParams(){
     add('pi',pickedPains.join(','));
     add('rr',pickedPains.map(id=>painState[id]?painState[id].resp:'').join(','));
     const pr2=pickedPains.map(id=>{const s=painState[id];if(!s)return '';
-      const v=(id==='hire')?s.salary:s.price; return v&&v>0?(id==='hire'?'hire:'+v:id+':'+v):'';}).filter(Boolean).join(',');
+      const v=(id==='hire')?s.salary:s.price; if(!v||v<=0)return '';
+      return id==='hire'?'hire:'+v+':'+(s.share||'s50'):id+':'+v;}).filter(Boolean).join(',');
     if(pr2)add('pr',pr2);
     const pc2=pickedPains.map(id=>{const s=painState[id];if(!s||!s.check||s.check===3000)return '';return id+':'+s.check;}).filter(Boolean).join(',');
     if(pc2)add('pc',pc2);
@@ -2588,7 +2589,9 @@ function restoreFromUrl(){
     pickedPains=pi.split(',').filter(k=>PAINS[k]);
     pickedPains.forEach(id=>{ const s=painInit(id);
       const rr=q.get('rr'); if(rr){ const arr=rr.split(','); const i=pickedPains.indexOf(id); if(arr[i]&&['human','sub','none'].includes(arr[i]))s.resp=arr[i]; }
-      const pr=q.get('pr'); if(pr){ const map={}; pr.split(',').forEach(p=>{const [id2,val]=p.split(':');map[id2]=+val;}); const v=map[id]||map.hire; if(v&&v>=0){ if(id==='hire')s.salary=v; else s.price=v; } }
+      const pr=q.get('pr'); if(pr){ pr.split(',').forEach(p=>{const parts=p.split(':'); const id2=parts[0]; const st=painState[id2]; if(!st)return;
+        const v=+parts[1]; if(parts[0]==='hire'&&v>=20000){st.salary=v; if(parts[2]&&PAINS.hire.curSol[0].shareOpts.some(o=>o.id===parts[2]))st.share=parts[2];}
+        else if(v>0)st.price=v; }); }
       const pc2=q.get('pc'); if(pc2){ pc2.split(',').forEach(p=>{const [id2,val]=p.split(':'); const st=painState[id2]; const n=+val; if(st&&n>=500) st.check=n;}); }
       const pb2=q.get('pb'); if(pb2){ pb2.split(',').forEach(p=>{const [id2,val]=p.split(':'); const st=painState[id2]; const n=+val; if(st&&n>=20) st.contacts=n;}); }
     });
