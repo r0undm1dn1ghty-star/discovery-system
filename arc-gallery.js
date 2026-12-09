@@ -9,7 +9,9 @@
   var canvas = pane.querySelector('canvas');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: true });
-  if (!gl) { // фолбэк без WebGL2: простая сетка карточек из того же списка
+  var isGL2 = !!gl;
+  if (!gl) gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true }) || canvas.getContext('experimental-webgl', { premultipliedAlpha: true, antialias: true });
+  if (!gl) { // фолбэк: нет ни WebGL2, ни WebGL1 — простая сетка карточек из того же списка
     pane.classList.add('no-webgl');
     var list = document.getElementById('arc-list');
     items.forEach(function (it) {
@@ -23,8 +25,15 @@
   }
   var n = items.length;
 
-  var VERT = '#version 300 es\nin vec2 aPos;uniform vec2 uView;uniform vec2 uCenter;uniform vec2 uSize;uniform float uBend;uniform float uDist;uniform float uReveal;out vec2 vUv;out float vBack;void main(){vec2 p=uCenter+aPos*uSize+vec2(0.0,(1.0-uReveal)*uSize.y*0.22);float nx=p.x/(uView.x*0.5);float g=exp(-pow(nx/0.5,2.0));float z=uBend*uDist*(0.2*g-0.1);float s=uDist/(uDist-z);gl_Position=vec4(p.x*s/(uView.x*0.5),-p.y*s/(uView.y*0.5),0.0,1.0);vUv=aPos+0.5;vBack=clamp(-z/(uDist*0.2),0.0,1.0);}';
-  var FRAG = '#version 300 es\nprecision highp float;uniform sampler2D uText;uniform sampler2D uPhoto;uniform vec2 uSize;uniform vec4 uImg;uniform float uRadius;uniform float uPhotoAspect;uniform float uPar;uniform float uSplit;uniform float uReveal;in vec2 vUv;in float vBack;out vec4 o;vec2 photoUv(vec2 local){float rect=uImg.z/uImg.w;vec2 fit=rect>uPhotoAspect?vec2(1.0,uPhotoAspect/rect):vec2(rect/uPhotoAspect,1.0);fit/=1.38;return(local-0.5)*fit+0.5+vec2(uPar*(1.0-fit.x)*0.5,0.0);}void main(){float edge=1.0-uReveal*1.12;float shown=smoothstep(edge-0.06,edge+0.06,vUv.y);if(shown<=0.0)discard;vec2 split=vec2(uSplit,0.0);vec4 tc=texture(uText,vUv);vec4 text=vec4(texture(uText,vUv+split).r,tc.g,texture(uText,vUv-split).b,tc.a);text.a=max(text.a,max(text.r,text.b));vec2 px=vUv*uSize;vec2 hs=uImg.zw*0.5;vec2 q=abs(px-(uImg.xy+hs))-hs+uRadius;float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRadius;float inside=1.0-smoothstep(-0.75,0.75,d);vec2 local=(px-uImg.xy)/uImg.zw;vec2 puv=photoUv(local);vec3 photo=vec3(texture(uPhoto,puv+split*1.4).r,texture(uPhoto,puv).g,texture(uPhoto,puv-split*1.4).b);vec4 col=vec4(photo.rgb*inside*(1.0-text.a)+text.rgb,inside*(1.0-text.a)+text.a);col.rgb*=1.0-vBack*0.3;o=col*shown;}';
+  /* Шейдеры в двух редакциях: GLSL ES 3.00 для WebGL2 и 1.00 для WebGL1-фолбэка
+     (машины с выключенным аппаратным ускорением или блоклистом драйвера отдают
+     webgl2 = null, но WebGL1 держат — лента должна жить в обоих случаях). */
+  var VERT = isGL2
+    ? '#version 300 es\nin vec2 aPos;uniform vec2 uView;uniform vec2 uCenter;uniform vec2 uSize;uniform float uBend;uniform float uDist;uniform float uReveal;out vec2 vUv;out float vBack;void main(){vec2 p=uCenter+aPos*uSize+vec2(0.0,(1.0-uReveal)*uSize.y*0.22);float nx=p.x/(uView.x*0.5);float g=exp(-pow(nx/0.5,2.0));float z=uBend*uDist*(0.2*g-0.1);float s=uDist/(uDist-z);gl_Position=vec4(p.x*s/(uView.x*0.5),-p.y*s/(uView.y*0.5),0.0,1.0);vUv=aPos+0.5;vBack=clamp(-z/(uDist*0.2),0.0,1.0);}'
+    : 'attribute vec2 aPos;uniform vec2 uView;uniform vec2 uCenter;uniform vec2 uSize;uniform float uBend;uniform float uDist;uniform float uReveal;varying vec2 vUv;varying float vBack;void main(){vec2 p=uCenter+aPos*uSize+vec2(0.0,(1.0-uReveal)*uSize.y*0.22);float nx=p.x/(uView.x*0.5);float g=exp(-4.0*nx*nx);float z=uBend*uDist*(0.2*g-0.1);float s=uDist/(uDist-z);gl_Position=vec4(p.x*s/(uView.x*0.5),-p.y*s/(uView.y*0.5),0.0,1.0);vUv=aPos+0.5;vBack=clamp(-z/(uDist*0.2),0.0,1.0);}';
+  var FRAG = isGL2
+    ? '#version 300 es\nprecision highp float;uniform sampler2D uText;uniform sampler2D uPhoto;uniform vec2 uSize;uniform vec4 uImg;uniform float uRadius;uniform float uPhotoAspect;uniform float uPar;uniform float uSplit;uniform float uReveal;in vec2 vUv;in float vBack;out vec4 o;vec2 photoUv(vec2 local){float rect=uImg.z/uImg.w;vec2 fit=rect>uPhotoAspect?vec2(1.0,uPhotoAspect/rect):vec2(rect/uPhotoAspect,1.0);fit/=1.38;return(local-0.5)*fit+0.5+vec2(uPar*(1.0-fit.x)*0.5,0.0);}void main(){float edge=1.0-uReveal*1.12;float shown=smoothstep(edge-0.06,edge+0.06,vUv.y);if(shown<=0.0)discard;vec2 split=vec2(uSplit,0.0);vec4 tc=texture(uText,vUv);vec4 text=vec4(texture(uText,vUv+split).r,tc.g,texture(uText,vUv-split).b,tc.a);text.a=max(text.a,max(text.r,text.b));vec2 px=vUv*uSize;vec2 hs=uImg.zw*0.5;vec2 q=abs(px-(uImg.xy+hs))-hs+uRadius;float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRadius;float inside=1.0-smoothstep(-0.75,0.75,d);vec2 local=(px-uImg.xy)/uImg.zw;vec2 puv=photoUv(local);vec3 photo=vec3(texture(uPhoto,puv+split*1.4).r,texture(uPhoto,puv).g,texture(uPhoto,puv-split*1.4).b);vec4 col=vec4(photo.rgb*inside*(1.0-text.a)+text.rgb,inside*(1.0-text.a)+text.a);col.rgb*=1.0-vBack*0.3;o=col*shown;}'
+    : 'precision highp float;uniform sampler2D uText;uniform sampler2D uPhoto;uniform vec2 uSize;uniform vec4 uImg;uniform float uRadius;uniform float uPhotoAspect;uniform float uPar;uniform float uSplit;uniform float uReveal;varying vec2 vUv;varying float vBack;vec2 photoUv(vec2 local){float rect=uImg.z/uImg.w;vec2 fit=rect>uPhotoAspect?vec2(1.0,uPhotoAspect/rect):vec2(rect/uPhotoAspect,1.0);fit/=1.38;return(local-0.5)*fit+0.5+vec2(uPar*(1.0-fit.x)*0.5,0.0);}void main(){float edge=1.0-uReveal*1.12;float shown=smoothstep(edge-0.06,edge+0.06,vUv.y);if(shown<=0.0)discard;vec2 split=vec2(uSplit,0.0);vec4 tc=texture2D(uText,vUv);vec4 text=vec4(texture2D(uText,vUv+split).r,tc.g,texture2D(uText,vUv-split).b,tc.a);text.a=max(text.a,max(text.r,text.b));vec2 px=vUv*uSize;vec2 hs=uImg.zw*0.5;vec2 q=abs(px-(uImg.xy+hs))-hs+uRadius;float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRadius;float inside=1.0-smoothstep(-0.75,0.75,d);vec2 local=(px-uImg.xy)/uImg.zw;vec2 puv=photoUv(local);vec3 photo=vec3(texture2D(uPhoto,puv+split*1.4).r,texture2D(uPhoto,puv).g,texture2D(uPhoto,puv-split*1.4).b);vec4 col=vec4(photo.rgb*inside*(1.0-text.a)+text.rgb,inside*(1.0-text.a)+text.a);col.rgb*=1.0-vBack*0.3;gl_FragColor=col*shown;}';
 
   function shader(type, src) {
     var s = gl.createShader(type);
@@ -43,7 +52,8 @@
     var a = j * (SX + 1) + i;
     idx.push(a, a + 1, a + SX + 1, a + 1, a + SX + 2, a + SX + 1);
   }
-  var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  var vao = null;
+  if (isGL2) { vao = gl.createVertexArray(); gl.bindVertexArray(vao); }
   var vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'aPos');
@@ -69,8 +79,12 @@
     gl.bindTexture(gl.TEXTURE_2D, photos[i]);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    if (isGL2) { // NPOT-текстура с mipmap в WebGL1 неполная (чёрная) — только LINEAR
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    } else {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -248,7 +262,7 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(prog);
-    gl.bindVertexArray(vao);
+    if (isGL2) gl.bindVertexArray(vao); // в WebGL1 атрибуты и буферы остаются связанными с инициализации
     gl.uniform2f(U.view, W, H);
     gl.uniform2f(U.size, size.w, size.h);
     gl.uniform1f(U.bend, bend.x);
@@ -399,7 +413,7 @@
     var g = document.createElement('canvas').getContext('2d');
     return { items: n, W: W, H: H, booted: booted, born: born, running: running, visible: visible,
       canvas: canvas.width + 'x' + canvas.height, fonts: document.fonts ? document.fonts.status : 'none',
-      gl2: !!gl, size: { w: size.w, h: size.h, cap: size.cap, wrap: size.wrap, name: size.name },
+      gl2: !!gl, glVer: isGL2 ? 2 : 1, size: { w: size.w, h: size.h, cap: size.cap, wrap: size.wrap, name: size.name },
       capBottom: items.map(function (it) {
         g.font = '500 ' + size.cap + 'px ' + family;
         var line = '', k = 0, words = (it.caption || '').split(' ');
