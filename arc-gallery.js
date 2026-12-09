@@ -146,34 +146,73 @@
   function layout() {
     W = pane.clientWidth; H = pane.clientHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     var phone = W < 640;
     var upright = !phone && W < 1024 && H > W;
-    /* бюджет строк подписи — из данных: wrap и кегль растут пропорционально w,
-       поэтому замер на эталонном кегле инвариантен к ширине карточки. Минимум 4 — канон */
-    var wrapK = phone ? 0.92 : 0.66;
+    var wrapK = phone ? 0.92 : 0.90;
     if (!mctx) mctx = document.createElement('canvas').getContext('2d');
-    mctx.font = '500 19px ' + family;
-    var maxLines = 4;
-    items.forEach(function (it) {
-      if (!it.caption) return;
-      var n = 1, cur = '', words = it.caption.split(' ');
-      for (var k = 0; k < words.length; k++) {
-        var t = cur ? cur + ' ' + words[k] : words[k];
-        if (mctx.measureText(t).width > 454 * wrapK && cur) { n++; cur = words[k]; } else cur = t;
+
+    /* Счёт строк подписи — на РЕАЛЬНОМ кегле и ширине wrap. Раньше мерили на 19px/454,
+       а рисовали на 15px и ширине карточки: реальных строк выходило больше бюджета, и
+       подпись уезжала под низ карточки. */
+    function measureLines(w) {
+      var cap = Math.max(w * 0.042, 15), wrap = w * wrapK, mx = 0;
+      mctx.font = '500 ' + cap + 'px ' + family;
+      items.forEach(function (it) {
+        if (!it.caption) return;
+        var n = 1, cur = '', words = it.caption.split(' ');
+        for (var k = 0; k < words.length; k++) {
+          var t = cur ? cur + ' ' + words[k] : words[k];
+          if (mctx.measureText(t).width > wrap && cur) { n++; cur = words[k]; } else cur = t;
+        }
+        if (n > mx) mx = n;
+      });
+      return mx;
+    }
+    var capOf = function (x) { return Math.max(x * 0.042, 15); };
+    var nameOf = function (x) { return Math.max(x * 0.056, 17); };
+    /* Фактическая высота карточки. Обратная алгебра врёт: при w<357 кегль подписи
+       упирается в 15px, и «0.042*w» занижает высоту на десятки пикселей. */
+    function cardH(w, lines) {
+      return nameOf(w) * 1.6 + w / RATIO + capOf(w) * (1.1 + 1.35 * lines);
+    }
+
+    /* Карточка центрируется на H*0.075 (frame: cy = H*0.075), поэтому снизу доступно
+       H/2 − H*0.075 = 0.425*H, то есть высота карточки ≤ 0.85*H. Сцена по CSS —
+       clamp(440,62vh,620), этого мало: растим её под фактическую высоту карточки. */
+    var PANE_CAP = 900;
+    function fits(linesAt) {
+      return function (w) { return cardH(w, linesAt(w) + 1); };
+    }
+    var maxW = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 420);
+    var f = fits(measureLines);
+    var need = f(maxW), budget = H * 0.85;
+    if (need > budget) {
+      var grow = Math.min(PANE_CAP, Math.ceil(need / 0.85));
+      if (grow > H + 2) { pane.style.height = grow + 'px'; H = pane.clientHeight; budget = H * 0.85; }
+    }
+    var w = maxW;
+    /* если и в выросшей сцене не влезает (низкий экран + длинная подпись) — сужаем,
+       но не ниже 240px: карточка уже нечитаема */
+    if (f(w) > budget) {
+      var lo = Math.min(240, w);
+      for (var i = 0; i < 14; i++) {
+        var mid = (lo + w) / 2;
+        if (f(mid) <= budget) lo = mid; else w = mid;
       }
-      if (n > maxLines) maxLines = n;
-    });
-    var w = phone ? Math.min(W * 0.8, 380) : upright ? Math.min(W * 0.64, 560) : Math.min(W * 0.36, 600, (H * 0.72) / (0.056 * 1.6 + 1 / RATIO + 0.042 * (1.1 + 1.35 * maxLines)));
-    var name = Math.max(w * 0.056, 17);
-    var cap = Math.max(w * 0.042, 15);
+      w = lo;
+    }
+    /* запас на округление рендера: одна строка сверх фактического замера */
+    var maxLines = measureLines(w) + 1;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    var name = nameOf(w);
+    var cap = capOf(w);
     var wrap = w * wrapK;
     var top = name * 1.6;
     var img = w / RATIO;
     size = { w: w, h: top + img + cap * (1.1 + 1.35 * maxLines), img: img, top: top, name: name, cap: cap, wrap: wrap };
     gap = phone ? 14 : upright ? 18 : 22;
     paintAll();
-  }
+    }
 
   var raf = 0, then = performance.now(), started = false;
   var pos = { x: 0, v: 0 }, bend = { x: 0, v: 0 };
@@ -357,8 +396,20 @@
   canvas.addEventListener('click', onClick);
   // телеметрия для отладки (читается вручную из консоли)
   window.__arcDebug = function () {
+    var g = document.createElement('canvas').getContext('2d');
     return { items: n, W: W, H: H, booted: booted, born: born, running: running, visible: visible,
       canvas: canvas.width + 'x' + canvas.height, fonts: document.fonts ? document.fonts.status : 'none',
-      gl2: !!gl };
+      gl2: !!gl, size: { w: size.w, h: size.h, cap: size.cap, wrap: size.wrap, name: size.name },
+      capBottom: items.map(function (it) {
+        g.font = '500 ' + size.cap + 'px ' + family;
+        var line = '', k = 0, words = (it.caption || '').split(' ');
+        for (var j = 0; j < words.length; j++) {
+          var t = line ? line + ' ' + words[j] : words[j];
+          if (g.measureText(t).width > size.wrap && line) { k++; line = words[j]; } else line = t;
+        }
+        if (line) k++;
+        return { t: it.title, lines: k, bottom: size.top + size.img + size.cap * 1.1 + (k - 1) * size.cap * 1.35 + size.cap * 0.78 };
+      })
+    };
   };
 })();
