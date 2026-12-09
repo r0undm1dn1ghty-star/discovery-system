@@ -8,10 +8,15 @@
 
   var canvas = pane.querySelector('canvas');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: true });
-  var isGL2 = !!gl;
-  if (!gl) gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true }) || canvas.getContext('experimental-webgl', { premultipliedAlpha: true, antialias: true });
-  if (!gl) { // фолбэк: нет ни WebGL2, ни WebGL1 — простая сетка карточек из того же списка
+  window.__arcDiag = { ua: navigator.userAgent.slice(0, 90), rm: reduced, gl: null, ver: null, reason: null };
+
+  /* Единый фолбэк: сетка карточек из того же списка + честная причина.
+     Вызывается и когда GL-контекстов нет вовсе, и когда шейдер/линк не собрались —
+     пустая сцена вместо ленты недопустима ни в одном из этих случаев. */
+  function gridFallback(reason) {
+    if (pane.dataset.arcFallback) return;
+    pane.dataset.arcFallback = '1';
+    __arcDiag.reason = reason;
     pane.classList.add('no-webgl');
     var list = document.getElementById('arc-list');
     items.forEach(function (it) {
@@ -21,8 +26,21 @@
       li.appendChild(b); li.appendChild(sp);
       list.appendChild(li);
     });
-    return;
+    var note = document.createElement('p');
+    note.className = 'arc-gl-note';
+    note.style.cssText = 'margin:14px 0 0;font-size:13px;color:#5b6474;text-align:center';
+    note.textContent = 'Лента кейсов требует WebGL — в этом окне он недоступен. Открой сайт в обычном браузере.';
+    pane.appendChild(note);
   }
+
+  var gl = null, glErr = [];
+  try { gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: true }); } catch (e) { glErr.push('webgl2: ' + e.message); }
+  var isGL2 = !!gl;
+  if (!gl) {
+    try { gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true }) || canvas.getContext('experimental-webgl', { premultipliedAlpha: true, antialias: true }); } catch (e2) { glErr.push('webgl: ' + e2.message); }
+  }
+  __arcDiag.gl = !!gl; __arcDiag.ver = isGL2 ? 2 : (gl ? 1 : null);
+  if (!gl) { gridFallback(glErr.join('; ') || 'браузер не дал ни WebGL2, ни WebGL1'); return; }
   var n = items.length;
 
   /* Шейдеры в двух редакциях: GLSL ES 3.00 для WebGL2 и 1.00 для WebGL1-фолбэка
@@ -46,6 +64,7 @@
   var fs = shader(gl.FRAGMENT_SHADER, FRAG);
   var prog = gl.createProgram();
   gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gridFallback('шейдер не собрался: ' + (gl.getProgramInfoLog(prog) || 'нет лога').slice(0, 120)); return; }
   var SX = 48, SY = 6, verts = [], idx = [];
   for (var j = 0; j <= SY; j++) for (var i = 0; i <= SX; i++) verts.push(i / SX - 0.5, j / SY - 0.5);
   for (j = 0; j < SY; j++) for (i = 0; i < SX; i++) {
