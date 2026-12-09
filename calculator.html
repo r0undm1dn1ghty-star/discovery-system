@@ -1753,7 +1753,7 @@ function estimate(){
      оффер-добавка под счётом: «+ поддержка, если хотите под присмотром». */
   const supBill=(procOwner==='none'&&pickedPains.length)?supportCost():0;
   const billTotal=items.reduce((a,b)=>a+b.v,0);
-  const hosting=billTotal-modelBill-connBill-supBill;
+  const hosting=billTotal-modelBill-connBill; /* supBill не в items с 09.12 — не вычитать, иначе hostCost в минусе и счёт показывает «-1395%» */
   let handsHours=gs.reduce((s,g)=>s+g.econ,0); /* задачи выведены из целей — их часы уже внутри g.econ */
   const hostCost=hosting;
   const connTotal=connBill;
@@ -1970,7 +1970,7 @@ function painSet(id,patch){
      мёртвой: state сменился, а цена и подсветка на экране старые (баг 07.12).
      Ползунки не трогаем: перерендер рвёт драг, подпись обновляют их oninput-ы. */
   if(patch.resp||patch.share){ if(typeof renderPainCfg==='function')renderPainCfg(); }
-  painSyncLoad(); if(estimate())calculate();
+  painSyncLoad(); if(estimate()){calculate();updateLive();}
 }
 /* Мост боль→нагрузка: обращения из цифры клиента (не анкета) */
 function painSyncLoad(){
@@ -2177,8 +2177,10 @@ function updateLive(){
   const hintEl=document.getElementById('liveHint');
   const sl=document.getElementById('pbSlider');
   const rate=sl?(+sl.value||700):700;
-  const saved=e.hours*rate, net=saved-e.monthly;
-  if(hintEl)hintEl.innerHTML=(pickedPains.length>1?('<b>'+pickedPains.length+' боли</b> · '):'')+'освободит ~'+e.hours+' ч/мес ≈ <b>'+saved.toLocaleString('ru-RU')+' ₽</b> по '+rate.toLocaleString('ru-RU')+' ₽/ч · чистыми '+
+  /* pain-first: в шапке та же экономика, что и на финале — его цифры, не часы×ставка */
+  const painMoney=e.benefits&&e.benefits.total>0;
+  const saved=painMoney?e.benefits.total:e.hours*rate, net=saved-e.monthly;
+  if(hintEl)hintEl.innerHTML=(pickedPains.length>1?('<b>'+pickedPains.length+' боли</b> · '):'')+(painMoney?'экономит ≈ <b>'+saved.toLocaleString('ru-RU')+' ₽</b> по твоим цифрам':'освободит ~'+e.hours+' ч/мес ≈ <b>'+saved.toLocaleString('ru-RU')+' ₽</b> по '+rate.toLocaleString('ru-RU')+' ₽/ч')+' · чистыми '+
     (net>=0?'+':'−')+Math.abs(net).toLocaleString('ru-RU')+' ₽/мес';
   const ok=document.getElementById('lvOk');
   if(ok){
@@ -2223,17 +2225,21 @@ function recalcPayback(){
   const e=estimate(); if(!e)return;
   document.getElementById('pbRate').textContent=rate.toLocaleString('ru-RU')+' \u20bd';
   const st=STARTS.find(x=>x.id===start)||STARTS[0];
+  /* pain-first (решение 09.12): клиент назвал деньги на шаге 2 — они и есть экономия.
+     Час-линза (часы×ставка) конкурировала с его цифрой: два «чистыми» на одном экране.
+     Один источник правды: benefits.total. Часы остаются для сценариев без болей. */
+  const painMoney=e.benefits&&e.benefits.total>0;
   const timeMoney=e.hours*rate;              // сколько стоит освобождённое время
   const noDouble=(start==='people');         // зарплату уже платили за эти часы — не двоим
   /* «плачу людям»: экономим не всю зарплату, а долю рутины (аудит 10-audit-economics) */
   const hRate=Math.max(1,Math.round(st.base/160));
   const routineMoney=Math.round((e.handsHours||0)*hRate);
-  const money=(noDouble?routineMoney:timeMoney+e.base); // экономия = время/доля рутины + уход с текущих расходов
+  const money=painMoney?e.benefits.total:(noDouble?routineMoney:timeMoney+e.base); // экономия: его цифры > время/доля рутины + уход с текущих расходов
   const netMonthly=money-e.monthly;          // минус владение
   /* дублируем экономику в верхний блок — уже после расчёта доли рутины */
   const _sv=document.getElementById('ahaSaving');
-  const timeMoneyShown=noDouble?routineMoney:timeMoney;
-  if(_sv&&e.hours)_sv.innerHTML='освобождает ~'+days(e.hours)+' · <b>≈ '+Math.round(timeMoneyShown).toLocaleString('ru-RU')+' ₽/мес</b> — столько стоит освободившееся время'+(noDouble?' по ставке из зарплаты':' по ставке '+rate.toLocaleString('ru-RU')+' ₽/ч')+'<span id="ahaNet"></span>';
+  const timeMoneyShown=painMoney?e.benefits.total:(noDouble?routineMoney:timeMoney);
+  if(_sv&&e.hours)_sv.innerHTML=painMoney?'экономит <b>≈ '+Math.round(timeMoneyShown).toLocaleString('ru-RU')+' ₽/мес</b> — по цифрам, которые ты назвал'+(noDouble?' по ставке из зарплаты':'')+'<span id="ahaNet"></span>':'освобождает ~'+days(e.hours)+' · <b>≈ '+Math.round(timeMoneyShown).toLocaleString('ru-RU')+' ₽/мес</b> — столько стоит освободившееся время'+(noDouble?' по ставке из зарплаты':' по ставке '+rate.toLocaleString('ru-RU')+' ₽/ч')+'<span id="ahaNet"></span>';
   /* чистыми: время минус владение — сразу на экран, без «до вычета» */
   const _netEl=document.getElementById('ahaNet');
   if(_netEl)_netEl.innerHTML=(netMonthly>0?' · чистыми после владения: <b>+'+netMonthly.toLocaleString('ru-RU')+' ₽/мес</b>':' · владение съедает время-экономию — смотри деньгами ниже');
@@ -2330,17 +2336,30 @@ function renderBenefits(e){
   const box=document.getElementById('benefitBox'); if(!box)return;
   const b=e.benefits;
   if(!pickedPains.length||!b||b.total<=0){box.style.display='none';return;}
-  const lines=[];
-  if(b.revenue>0)lines.push(['Спасённая выручка',b.revenue,'ночные заявки, записи, возврат — считаем, если хотя бы часть терялась']);
-  if(b.ops>0)lines.push(['Операционные косты',b.ops,'часы людей и подписки, которые агент забирает']);
-  if(b.hire>0)lines.push(['Незаплаченный найм',b.hire,'функция закрыта агентом вместо вакансии']);
   const net=Math.round(b.total-e.monthly);
+  /* строка на каждую боль с её вводом — цифра не падает с неба (аудит 09.12):
+     «твои 12 000 × половина работы агенту = 6 000» читается прямо на экране */
+  const sharePct=Math.round(({draft:0.3,review:0.5,auto:0.75,full:0.9}[autonomy]||0.5)*100);
+  const src=id=>{
+    const s=painState[id]; if(!s)return '';
+    if(id==='hire')return 'вакансия '+(s.salary||100000).toLocaleString('ru-RU')+' ₽/мес × '+Math.round((s.share==='s20'?0.2:s.share==='s70'?0.7:0.5)*100)+'% функции агенту';
+    if(s.resp==='human')return 'твои '+(s.price||0).toLocaleString('ru-RU')+' ₽/мес × '+sharePct+'% работы агенту';
+    if(s.resp==='sub')return 'подписка '+(s.price||0).toLocaleString('ru-RU')+' ₽/мес — агент заменяет её целиком';
+    return (s.contacts||0).toLocaleString('ru-RU')+' в месяц × чек '+(s.check||3000).toLocaleString('ru-RU')+' ₽ (если часть терялась)';
+  };
+  const rows=pickedPains.map(id=>{
+    const s=painState[id]; if(!s)return '';
+    const v=(id==='hire')?b.hire:(s.resp==='none'?b.revenue:b.ops);
+    if(!(v>0))return '';
+    const name=PAINS[id]?PAINS[id].t:id;
+    return '<div class="brow"><span>'+name+'<small style="display:block;color:var(--muted);font-weight:400;font-size:12px">'+src(id)+'</small></span><b>'+Math.round(v).toLocaleString('ru-RU')+' ₽</b></div>';
+  }).join('');
   box.innerHTML='<div class="brk" style="margin-top:14px"><div class="brow total" style="justify-content:center"><span style="font-weight:600">Выгода в месяц — '+pickedPains.length+' '+(pickedPains.length===1?'боль':'боли')+'</span></div>'
-    +lines.map(l=>'<div class="brow"><span>'+l[0]+'</span><b>'+Math.round(l[1]).toLocaleString('ru-RU')+' ₽</b></div>').join('')
+    +rows
     +'<div class="brow total"><span>Итого выгода</span><b>'+Math.round(b.total).toLocaleString('ru-RU')+' ₽/мес</b></div>'
     +'<div class="brow"><span>Владение агентом</span><b>−'+e.monthly.toLocaleString('ru-RU')+' ₽</b></div>'
     +'<div class="brow total"><span>'+(net>=0?'Чистыми после владения':'Не окупается — см. счёт ниже')+'</span><b>'+(net>=0?'+':'−')+Math.abs(net).toLocaleString('ru-RU')+' ₽/мес</b></div></div>'
-    +(net>=0?'<p class="wz-note" style="margin-top:6px">Хотите, чтобы агент был под присмотром — наша поддержка: +'+supportCost().toLocaleString('ru-RU')+' ₽/мес ('+(supportTier==='office'?'продуктовый офис, 60 000':'базовая: 20 000 физ/самозанятый · 40 000 ИП/ООО')+', прайс 20.11.2026). Со своим человеком — дешевле, но риск на нём.</p>':'')
+    +(net>=0&&supportCost()<net?'<p class="wz-note" style="margin-top:6px">Хочешь под присмотром — наша поддержка: '+(net-supportCost()).toLocaleString('ru-RU')+' ₽/мес остаётся чистыми даже с ней (поддержка '+supportCost().toLocaleString('ru-RU')+' ₽/мес, прайс 20.11.2026). Свой человек — дешевле, но риск на нём.</p>':'')
     +(b.revenue>0?'<p class="wz-note" style="margin-top:6px">Выручка считается по допущению чека 3 000 ₽ — поправь ползунком в шаге 2, если твой чек другой.</p>':'');
   box.style.display='block';
 }
