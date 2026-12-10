@@ -732,7 +732,7 @@ footer p { margin: 2px 0; }
 <div class="wrap">
 <div class="hero">
     <h1 id="heroTitle">Что болит — <em>то и считаем</em></h1>
-    <p id="heroLead">Отметь, что болит, — и увидишь: сколько теряешь на этом сейчас, сколько стоит владение агентом и что остаётся чистыми. Оплата из РФ. VPN нужен только на шаге ключа — дальше работа без VPN.</p>
+    <p id="heroLead">Отметь, что болит, — и увидишь, сколько этот процесс стоит тебе сейчас и сколько будет стоить агент. Цифры в рублях, без регистрации.</p>
   </div>
 </div>
 </div>
@@ -755,7 +755,7 @@ footer p { margin: 2px 0; }
         <div class="wl-m wl-main"><span class="wl-k">владение</span><b id="lvCost">0</b><i>₽/мес</i></div>
       </div>
       <div class="wl-bar"><i id="lvBar"></i></div>
-      <div class="wl-note" id="liveHint">выбери сценарий — цифра посчитается</div>
+      <div class="wl-note" id="liveHint">отметь, что болит, — цифра посчитается</div>
       <div class="wl-ok" id="lvOk"></div>
       <span class="sr" id="livePrice">—</span>
     </div>
@@ -763,8 +763,8 @@ footer p { margin: 2px 0; }
 
     <!-- 01 · один тап: сценарий. Рутина и часы подставляются, экраны не плодятся -->
     <section class="wiz-step" id="wstep1">
-      <h2 class="ws-title">Что у тебя реально крутится?</h2>
-      <p class="ws-sub" id="ws1sub">Отметь всё, что есть — можно несколько. Рутина сложится, агент считается один: часы и токены суммируются.</p>
+      <h2 class="ws-title">Что болит?</h2>
+      <p class="ws-sub" id="ws1sub">Отметь всё, что течёт, — можно несколько. Считается одним агентом, а выгоды складываются.</p>
       <div class="auto-grid role-grid" id="roleOpts"></div>
       <details class="cfg-more" id="startDetails">
         <summary>Что у тебя уже оплачено — и чем ты рискуешь</summary>
@@ -776,7 +776,7 @@ footer p { margin: 2px 0; }
           <p class="wz-note" id="subPickNote"></p>
         </div>
       </details>
-      <div class="wiz-nav"><span></span><button class="btn-cta wiz-next" id="next1" disabled onclick="goStep(2)">Дальше — кто сейчас делает →</button></div>
+      <div class="wiz-nav"><span></span><button class="btn-cta wiz-next" id="next1" disabled onclick="goStep(2)">Дальше — сколько это стоит →</button></div>
       <p class="wiz-hint"><b>Дальше — 3 шага, минута, без регистрации.</b> По каждой боли: кто сейчас делает и почём → кто будет следить за агентом → счёт владения и выгода в рублях в месяц. Оплата из РФ, данные твои.</p>
     </section>
 
@@ -2374,13 +2374,20 @@ function calculate(){
 
   const per=persona(); const pc=PERSONA_COPY[per];
   const scn=SCENARIO[start]||null;
-  document.getElementById('ahaTitle').innerHTML=isUnsure
-    ?'Начнём с <em>диагностики</em>'
-    :(scn?scn.title:(pc?pc.title:('Твой агент — <em>'+goalName+'</em>')));
-  document.getElementById('ahaDesc').innerHTML=isUnsure
-    ?'Ты не смог назвать процесс — это не проблема, а точка входа. Большинство не может: процесс нигде не описан. Опиши день — покажу, что автоматизировать первым.'
-    :((scn?scn.note+' ':'')+'Из <b>'+e.handsHours+' ч/мес руками</b> агент забирает <b>'+e.hours+' ч</b> — тебе остаётся '+(e.handsHours-e.hours)+' ч на контроль. Автономность «'+aut.label+'». '
-      +(pc?pc.desc:''));
+  /* pain-first: тег и заголовок говорят о его боли, часы — ниже, не первым блоком */
+  const painMode=pickedPains.length>0;
+  if(painMode){
+    document.getElementById('ahaTitle').innerHTML='Расчёт по <em>твоим цифрам</em>';
+    document.getElementById('ahaDesc').innerHTML='Владение агентом — '+e.monthly.toLocaleString('ru-RU')+' ₽/мес. Ниже — выгоды по каждой боли и счёт построчно.';
+  } else {
+    document.getElementById('ahaTitle').innerHTML=isUnsure
+      ?'Начнём с <em>диагностики</em>'
+      :(scn?scn.title:(pc?pc.title:('Твой агент — <em>'+goalName+'</em>')));
+    document.getElementById('ahaDesc').innerHTML=isUnsure
+      ?'Ты не смог назвать процесс — это не проблема, а точка входа. Большинство не может: процесс нигде не описан. Опиши день — покажу, что автоматизировать первым.'
+      :((scn?scn.note+' ':'')+'Из <b>'+e.handsHours+' ч/мес руками</b> агент забирает <b>'+e.hours+' ч</b> — тебе остаётся '+(e.handsHours-e.hours)+' ч на контроль. Автономность «'+aut.label+'». '
+        +(pc?pc.desc:''));
+  }
   document.getElementById('ahaCost').innerHTML=e.monthly.toLocaleString('ru-RU')+' <span>\u20bd/\u043c\u0435\u0441</span>';
   /* Экономика сегмента сразу, а не за ползунком: часы × ставка клиента.
      Ползунок остаётся, чтобы пересчитать под свою ставку. */
@@ -2416,6 +2423,19 @@ function calculate(){
   var sb=document.getElementById('scenBox');
   if(sb){
     if(isUnsure||!start){sb.style.display='none';}
+    else if(pickedPains.length){
+      /* pain-first: сцена говорит о его боли, а не про «с нуля» (аудит 09.12) */
+      var s0=painState[pickedPains[0]];
+      var pl=PAINS[pickedPains[0]];
+      var pLine='';
+      if(s0&&pl){
+        if(s0.resp==='human'&&s0.price>0)pLine='<span class="sb-k">'+pl.t+': сейчас '+s0.price.toLocaleString('ru-RU')+' ₽/мес</span> → агент забирает большую часть работы, владение <b>'+e.monthly.toLocaleString('ru-RU')+' ₽/мес</b>';
+        else if(s0.resp==='sub')pLine='<span class="sb-k">'+pl.t+': подписка '+s0.price.toLocaleString('ru-RU')+' ₽/мес</span> → агент заменяет её целиком, владение <b>'+e.monthly.toLocaleString('ru-RU')+' ₽/мес</b>';
+        else pLine='<span class="sb-k">'+pl.t+'</span> → владение агентом <b>'+e.monthly.toLocaleString('ru-RU')+' ₽/мес</b> · выгода — в блоке «Выгода» выше';
+      }
+      if(pLine){sb.innerHTML=pLine;sb.style.display='block';}
+      else sb.style.display='none';
+    }
     else{
       var st=STARTS.find(x=>x.id===start)||STARTS[0];
       var m0=e.monthly.toLocaleString('ru-RU');
